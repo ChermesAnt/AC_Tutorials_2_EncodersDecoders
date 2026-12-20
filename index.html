@@ -137,7 +137,6 @@ h1 span { color: var(--cp-accent); display: block; text-wrap: balance; }
 .scene svg { width: 100%; overflow: visible; stroke: var(--cp-text); stroke-width: 1.45; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .scene .ink { stroke: var(--cp-accent); }
 .paper { fill: var(--cp-bg); }
-.scene .fine { stroke-width: .95; }
 .scene .wash { fill: var(--cp-highlight); stroke: none; }
 .scene text { font: 600 18px "Segoe UI", Aptos, Calibri, sans-serif; fill: var(--cp-accent); stroke: none; }
 .scene .trace { stroke-dasharray: 1; animation: draw .38s ease-out both; }
@@ -771,16 +770,28 @@ th .cite, footer .cite { font-size: 1em; }
       <h1><span>2. Encoders &amp; Decoders</span> in Transformers</h1><p class="byline row"><span class="author"><strong>Antonio Criminisi</strong><span class="subtle">VP Applied AI Science, Microsoft</span></span> <time class="subtle" datetime="2026-12-20">20 December 2026</time></p><p>“The bank is flooded.” How would you classify this message? What might come next? How would you say it in French? Switch between the three tasks to see how a transformer uses the same four words in different ways.</p>
 <p class="view-hint">Use full-screen mode for larger diagrams. All examples run offline.</p></div>
 <figure class="scene" id="task-diagram">
-<svg viewBox="0 0 520 250" role="img" aria-labelledby="diagramTitle">
+<svg viewBox="0 0 520 250" role="img" aria-labelledby="diagramTitle" aria-describedby="maskDescription">
 <title id="diagramTitle">Follow the message through the model</title>
+<desc id="maskDescription">Each row of a 4 by 4 self-attention mask shows which tokens one token can read. All encoder dots are filled because every token can read all four tokens. In the decoder, filled dots on and below the diagonal show that each token can read itself and earlier tokens. Hollow circles mark blocked future tokens.</desc>
 <defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" class="ink"/></marker></defs>
 <g text-anchor="middle"><text x="260" y="26" class="neutral">The bank is flooded</text>
 <g id="encBlock"><rect x="34" y="82" width="188" height="84" rx="12" class="wash"/><rect x="34" y="82" width="188" height="84" rx="12"/>
-<path d="M70 134Q110 84 150 134M110 134Q150 88 190 134M70 134Q130 48 190 134" class="fine"/>
-<g fill="var(--cp-accent)" stroke="none"><circle cx="70" cy="134" r="4"/><circle cx="110" cy="134" r="4"/><circle cx="150" cy="134" r="4"/><circle cx="190" cy="134" r="4"/></g><text x="128" y="156">Encoder</text></g>
+<g transform="translate(110 94)" fill="var(--cp-accent)" stroke="none">
+  <g id="fullMaskRow"><circle r="4"/><circle cx="12" r="4"/><circle cx="24" r="4"/><circle cx="36" r="4"/></g>
+  <use href="#fullMaskRow" y="12"/><use href="#fullMaskRow" y="24"/><use href="#fullMaskRow" y="36"/>
+</g><text x="128" y="156">Encoder</text></g>
 <g id="decBlock"><rect x="298" y="82" width="188" height="84" rx="12" class="wash"/><rect x="298" y="82" width="188" height="84" rx="12"/>
-<path d="M332 134Q392 52 452 134M372 134Q412 82 452 134M412 134Q432 104 452 134" class="fine"/>
-<g fill="var(--cp-accent)" stroke="none"><circle cx="332" cy="134" r="4"/><circle cx="372" cy="134" r="4"/><circle cx="412" cy="134" r="4"/><circle cx="452" cy="134" r="4"/></g><text x="392" y="156">Decoder</text></g>
+<g transform="translate(374 94)" fill="var(--cp-accent)" stroke="none">
+  <circle r="4"/>
+  <circle cy="12" r="4"/><circle cx="12" cy="12" r="4"/>
+  <circle cy="24" r="4"/><circle cx="12" cy="24" r="4"/><circle cx="24" cy="24" r="4"/>
+  <use href="#fullMaskRow" y="36"/>
+  <g class="ink" fill="none" stroke-width="1.6">
+    <circle cx="12" r="3.2"/><circle cx="24" r="3.2"/><circle cx="36" r="3.2"/>
+    <circle cx="24" cy="12" r="3.2"/><circle cx="36" cy="12" r="3.2"/>
+    <circle cx="36" cy="24" r="3.2"/>
+  </g>
+</g><text x="392" y="156">Decoder</text></g>
 <g id="routes"></g><text id="outcome" x="260" y="231"></text></g></svg>
 <figcaption><div id="mode" class="choice"><button>Classify</button><button>Continue</button><button>Translate</button></div></figcaption>
 <p id="caption" class="subtle" aria-live="polite"></p></figure></div>
