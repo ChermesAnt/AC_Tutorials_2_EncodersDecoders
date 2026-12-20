@@ -944,13 +944,35 @@ group('blockChain',i=>{
   'Block 3 could use “It” to connect “flooded” with the river. These are possible connections, not fixed jobs for particular layers.'
  ][i];
 });
-sec('block','How an encoder reads a sentence','From four words to one label',
-`When does “flooded” first change how the encoder represents “bank”? Switch between the two sentences at each step and watch the point on the map.|
+sec('mask','Attention masks: who can see what?','Bidirectional and causal self-attention',
+`Can “bank” use the clue “flooded” later in the sentence? An <dfn>attention mask</dfn> tells each position which tokens it can read. The two grids on the <a class="xref" href="#task-diagram">cover</a> show two different answers.|
+<strong>Encoder.</strong> Select the “bank” row. In BERT, “bank” can read all four words, including “flooded” ${cite('devlin')}. This is <dfn>bidirectional</dfn> attention. Looking both ways needn’t mean seeing every word: some ModernBERT layers use a local window ${cite('warner')}.|
+<strong>Causal decoder.</strong> Switch to the decoder. The lines from “is” and “flooded” disappear. To predict what follows “The bank”, the model must not see “is”. Each position can read only itself and earlier positions ${cite('vaswani','radford18')}. Select “flooded” to see why the last row is full.`,
+`<h3>Read across a row</h3>${buttons('maskType',['Encoder','Causal decoder'])}<p class="note">Rows ask. Columns supply information. Select a word on the left.</p><div class="matrixGrid" id="matrix"></div><output id="maskNote"></output>`);
+const words=['The','bank','is','flooded'];let row=1,maskMode=0;
+const sees=(r,c)=>maskMode===0||c<=r;
+function matrix(){
+ const visible=words.map((_,i)=>sees(row,i));
+ const positions=words.map((w,i)=>[i/3,w]);
+ const paths=visible.map((ok,i)=>(ok?mapLine([[i/3,1],[row/3,0]],'guide'):'')+mapDot(i/3,1,ok?'spot':'other')).join('');
+ lessonMap('maskNote','Which clues can reach this word?','Position in the sentence','',
+  paths+mapText(row/3,0,words[row],-14),
+  `Follow the lines down to “${words[row]}”. ${visible.filter(Boolean).length} of 4 positions can send information to it. An empty circle is blocked. The lines show permission, not strength.`,
+  positions,[[0,'Reads'],[1,'Sends']],[row/3,0]);
+ $('matrix').innerHTML='<span></span>'+words.map(w=>`<span>${w}</span>`).join('')+words.map((w,r)=>`<button aria-pressed="${row===r}">${w}</button>`+words.map((s,c)=>{const ok=sees(r,c);return `<b aria-label="${w} ${ok?'can':'cannot'} read ${s}" class="${ok?(r===row?'focusRow':'permit'):''}">${ok?'●':'×'}</b>`}).join('')).join('');
+ $('matrix').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{row=i;matrix();$('matrix').querySelectorAll('button')[i].focus({preventScroll:true})});
+ $('maskNote').textContent=`“${words[row]}” can read ${words.filter((_,c)=>sees(row,c)).join(' · ')}. `+
+  (maskMode===0?'All four words are available.':row===3?'“flooded” has already been fed in. This row predicts what follows it.':
+   `This row predicts the next word, “${words[row+1]}”, without seeing it.`)
+}
+group('maskType',i=>{maskMode=i;matrix()});
+sec('block','The encoder: how it reads a sentence','How context changes a token’s vector',
+`An encoder stacks <a class="xref" href="#architecture">transformer blocks</a> with <a class="xref" href="#mask">bidirectional self-attention</a>. Each block updates one vector per token using context from both sides.|
+${blockPath('Bidirectional self-attention','Feed-forward network')}In “The bank is flooded”, when does “flooded” first change the vector for “bank”? Switch between the two sentences at each step and watch the point on the map.|
 <strong>1. Embed.</strong> A tokenizer splits text into tokens ${cite('sennrich')}. Here we use one per word and omit the period. The model looks up a starting vector, or <dfn>embedding</dfn>, for each token and adds position information.|
 <strong>2. Mix.</strong> Now “bank” can draw on the last word. Several attention calculations, called <dfn>heads</dfn>, run in parallel. Each forms a weighted average of messages, and the encoder combines the results ${cite('vaswani')}. <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#calculation" target="_blank" rel="noopener">Tutorial 1, section 03</a> explains the weights.|
 <strong>3. Transform.</strong> The feed-forward network strengthens the water or finance signal already in the vector for “bank”. Only steps 2 and 3 repeat in the <a class="xref" href="#architecture">stack</a>. We show one pass without normalization.|
-<strong>4. Read out.</strong> The diamond marks the average of all four vectors. Our classifier uses its larger coordinate to choose a label: water for a flood report, finance for financial news.|
-Looking ahead helped us classify the sentence. <a class="xref" href="#mask">When would it give away the answer?</a>`,
+<strong>4. Read out.</strong> The encoder’s job ends with four vectors. Our classifier averages them (the diamond) and uses the larger coordinate to choose a label: water for a flood report, finance for financial news. <a class="xref" href="#classify">What else can we do with those vectors?</a>`,
 `<h3>Two readings of “bank”</h3>${buttons('context',['Flood report','Financial news'])}<div id="phrase" class="tokens"></div>
 <svg class="embedding-map" id="bankMap" viewBox="0 0 320 306" role="img" aria-labelledby="mapTitle mapDescription">
 <title id="mapTitle">How context changes the vector for “bank”</title><desc id="mapDescription"></desc>
@@ -1012,35 +1034,11 @@ function block(){
  $('mapDescription').textContent=`Water increases to the right and finance upward. “bank” is at ${pair(bank)}. ${note}`;
 }
 group('context',i=>{ctx=i;block()});group('layer',i=>{stage=i;block()});
-sec('mask','When can a model look ahead?','Encoders, causal decoders and prefix models',
-`To predict what follows “The bank”, the model must not see “is”. An <dfn>attention mask</dfn> controls which positions can exchange information. Select the “bank” row and compare three masks.|
-<strong>Encoder.</strong> In BERT, “bank” can read all four words ${cite('devlin')}. This is <dfn>bidirectional</dfn> attention. Looking both ways needn’t mean seeing every word: some ModernBERT layers use a local window ${cite('warner')}.|
-<strong>Causal decoder.</strong> The lines from “is” and “flooded” disappear. Each position can read only itself and earlier positions ${cite('vaswani','radford18')}. Select “flooded”. Notice how much the last position can see.|
-<strong>Prefix language model (LM).</strong> Return to “bank”. The three words in the supplied <dfn>prefix</dfn>, “The bank is”, can read one another. Only the continuation must be generated left to right ${cite('dong','raffel')}.`,
-`<h3>Read across a row</h3>${buttons('maskType',['Encoder','Causal decoder','Prefix LM'])}<p class="note">Rows ask. Columns supply information. Select a word on the left.</p><div class="matrixGrid" id="matrix"></div><output id="maskNote"></output>`);
-const words=['The','bank','is','flooded'];let row=1,maskMode=0;
-const sees=(r,c)=>maskMode===0||c<=r||(maskMode===2&&c<3);
-function matrix(){
- const visible=words.map((_,i)=>sees(row,i));
- const positions=words.map((w,i)=>[i/3,w]);
- const paths=visible.map((ok,i)=>(ok?mapLine([[i/3,1],[row/3,0]],'guide'):'')+mapDot(i/3,1,ok?'spot':'other')).join('');
- lessonMap('maskNote','Which clues can reach this word?','Position in the sentence','',
-  paths+mapText(row/3,0,words[row],-14),
-  `Follow the lines down to “${words[row]}”. ${visible.filter(Boolean).length} of 4 positions can send information to it. An empty circle is blocked. The lines show permission, not strength.`,
-  positions,[[0,'Reads'],[1,'Sends']],[row/3,0]);
- $('matrix').innerHTML='<span></span>'+words.map(w=>`<span>${w}</span>`).join('')+words.map((w,r)=>`<button aria-pressed="${row===r}">${w}</button>`+words.map((s,c)=>{const ok=sees(r,c);return `<b aria-label="${w} ${ok?'can':'cannot'} read ${s}" class="${ok?(r===row?'focusRow':'permit'):''}">${ok?'●':'×'}</b>`}).join('')).join('');
- $('matrix').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{row=i;matrix();$('matrix').querySelectorAll('button')[i].focus({preventScroll:true})});
- $('maskNote').textContent=`“${words[row]}” can read ${words.filter((_,c)=>sees(row,c)).join(' · ')}. `+
-  (maskMode===0?'All four words are available.':row===3?'“flooded” has already been fed in. This row predicts what follows it.':
-   maskMode===2?'The prefix “The bank is” is read in both directions. Its last row predicts “flooded”.':`This row predicts the next word, “${words[row+1]}”, without seeing it.`)
-}
-group('maskType',i=>{maskMode=i;matrix()});
 function blockPath(...steps){
  return `<span class="block-path">${steps.map(step=>`<strong>${step}</strong>`).join(flowArrow)}</span>`;
 }
-sec('classify','Encoder','Classification, tagging and retrieval',
-`An encoder uses the <a class="xref" href="#architecture">basic block</a> with bidirectional self-attention. In “The bank is flooded”, information can flow from “flooded” to “bank” and from “bank” to “flooded”.|
-${blockPath('Bidirectional self-attention','Feed-forward network')}The blocks produce one vector per token. What we do with those vectors depends on the task.|
+sec('classify','What can we do with encoder outputs?','Classification, tagging and retrieval',
+`The encoder gives us one vector per token. We can combine them to classify a sentence, use them individually to tag words, or compare a query vector with document vectors to find a relevant document.|
 <strong>Classify.</strong> To represent the whole message, average the vectors as in the <a class="xref" href="#block">walkthrough</a>, or take the final vector of a special token such as BERT’s [CLS] ${cite('devlin')}. This is <dfn>pooling</dfn>. A learned <dfn>output head</dfn> assigns each class a score, or <dfn>logit</dfn>. <dfn>Softmax</dfn> converts the scores into probabilities that sum to one.|
 Move the slider through zero. How far apart must the scores be for the model to favor one class strongly? The S-shaped <dfn>sigmoid</dfn> curve converts the flood report score minus the other score into a probability. It estimates whether the message reports a flood, not whether a flood will happen.|
 <strong>Tag.</strong> Instead of pooling, apply a shared classifier at each position. Which words tell us what happened and where?|
@@ -1076,13 +1074,19 @@ function readout(){
  $('headNote').textContent=['One pooled vector → two scores → one label.','Four input positions → four tags. O means outside a tagged span.','One query vector → many comparisons. Higher similarity ranks first.'][head]
 }
 group('head',i=>{head=i;readout()});bind('logit',readout);
-sec('generate','Decoder','Next-token prediction and generation',
-`To write a continuation, a decoder-only model changes the <a class="xref" href="#architecture">basic block</a> in one crucial way. A causal mask prevents each token from reading ahead. The feed-forward network still works on one position at a time.|
-${blockPath('Causal self-attention','Feed-forward network')}Predicting the next token is a classification problem too. The output head uses the last position’s vector to score every token in the vocabulary ${cite('radford18','brown')}.|
-Continue “The bank is flooded” with “after”, “heavy”, “rain”. Then select <strong>Reset</strong> and choose “near”. Now the choices are places. Each new token becomes input for the next prediction. This is <dfn>autoregressive generation</dfn>.|
+sec('decoder','The decoder: how it reads the sequence so far','One vector per position, no looking ahead',
+`Like an <a class="xref" href="#block">encoder</a>, a decoder-only model stacks <a class="xref" href="#architecture">transformer blocks</a> and produces one vector per token. The difference is which words can shape each vector.|
+${blockPath('Causal self-attention','Feed-forward network')}In every block, <a class="xref" href="#mask">causal self-attention</a> lets each position gather information from itself and earlier positions. The feed-forward network then updates each vector separately.|
+<strong>At “bank”.</strong> Compare “The bank is flooded” with “The bank is profitable”. In both sentences, this position can read only “The bank”. Even after many blocks, its vector is the same in both sentences.|
+<strong>At “flooded” or “profitable”.</strong> The last position can read all four words. Its vector can therefore distinguish the two messages, even though the vector for “bank” can’t. <a class="xref" href="#generate">What can we do with that last vector?</a>`);
+sec('generate','What can we do with decoder outputs?','Next-token prediction and classification',
+`Take the <a class="xref" href="#decoder">last vector</a> for “The bank is flooded”. We can ask two different questions by changing the output head that reads it.|
+<strong>What kind of message is this?</strong> A <a class="xref" href="#classify">classifier</a> trained on the last vector can score labels such as “Flood report” and “Other” ${cite('radford18')}. We can also ask a language model to choose a label by comparing the labels as possible continuations ${cite('brown')}.|
+<strong>What comes next?</strong> A language model head uses the same vector to score every token in the vocabulary, including “after” and “near” ${cite('radford18','brown')}. Softmax turns those scores into probabilities.|
+<strong>Continue.</strong> Choose “after”. It becomes the new last token, and its vector now drives the next prediction. Choose “heavy”, then “rain”. Select <strong>Reset</strong> and try “near” instead. Now the choices are places. Feeding each new token back into the model is called <dfn>autoregressive generation</dfn>.|
 <strong>How does the model choose?</strong> <dfn>Greedy decoding</dfn> takes the most likely token. <dfn>Sampling</dfn> draws one according to the probabilities. Nucleus sampling restricts the draw to the smallest set of top tokens covering, say, 90% of the probability ${cite('holtzman')}.|
 <strong>Reset and raise the temperature.</strong> Dividing the logits by a <dfn>temperature</dfn> above 1 before softmax makes the probabilities more even. A value between 0 and 1 sharpens the preference. Neither changes the ranking, so the greedy choice stays the same.|
-The same loop can generate code ${cite('chencodex')} or propose a tool call ${cite('schick')}. To classify a message, compare possible labels as continuations ${cite('brown')} or attach a classifier to the last input position, which can see the whole message ${cite('radford18')}.`,
+The same loop can generate code ${cite('chencodex')} or propose a tool call ${cite('schick')}. To <a class="xref" href="#bridge">translate a sentence</a>, how can the decoder also consult the original text?`,
 `<h3>Choose the next token</h3><div class="tokens" id="prefix"></div>${slider('temp','Temperature',.2,2,1,.1)}<div id="dist"></div><div class="row" id="picks"></div><div class="row"><button id="greedy" class="primary">Take most likely</button><button id="undo">Back</button><button id="resetGen" class="plain">Reset</button></div><output id="genNote"></output><p class="note">You choose the token here. The probabilities come from a small table that uses only the last word. A causal transformer can use the entire prefix within its context window.</p>`);
 const tree={start:[['after',2],['near',1],['.',0]],after:[['heavy',2],['overnight',1]],near:[['town',2],['Oxford',1]],heavy:[['rain',3],['storms',1]],overnight:[['rain',2],['storms',1]],'.':[['END',1]]};
 let historyTokens=[];
@@ -1105,7 +1109,7 @@ function generate(){
  $('genNote').textContent=options.length?'Logits: '+options.map(([t,z])=>`“${t}”: ${z}`).join(', ')+'. Choose a token to extend the prefix.':'END stops generation. Go back to explore another branch.'
 }
 $('greedy').onclick=()=>$('picks').firstElementChild?.click();$('undo').onclick=()=>{historyTokens.pop();generate()};$('resetGen').onclick=()=>{historyTokens=[];generate()};bind('temp',generate);
-sec('bridge','Encoder and decoder','Cross-attention and translation',
+sec('bridge','Encoder and decoder: translation','How cross-attention reads the source',
 `After “La”, should the translator write <i>rive</i> (riverbank) or <i>banque</i> (financial bank)? Both fit the French so far. The clue is in the English.|
 The encoder reads the English once. Its final vectors form the <dfn>encoder memory</dfn>. In the original transformer, each decoder block adds a step between causal self-attention and the feed-forward network ${cite('bahdanau','vaswani')}.|
 ${blockPath('Causal self-attention','Cross-attention','Feed-forward network')}Self-attention reads the French so far. <dfn>Cross-attention</dfn> then draws on the English. Like the other operations, it has its own residual connection and normalization.|
@@ -1319,7 +1323,8 @@ $('use').onchange=()=>{
 };$('use').onchange();
 sec('glance','Encoder, decoder or both?','Three families and a variation on the mask',
 `To choose an architecture, ask what the model can see at prediction time and what it needs to produce.|
-Compare <strong>Encoder-decoder</strong> and <strong>Prefix LM</strong>. Both maps allow the same connections, but one uses cross-attention and the other a <a class="xref" href="#mask">prefix mask</a> in a single stack. A prompt alone doesn’t turn a causal decoder into a prefix LM: its prompt positions still can’t look ahead.|
+A <dfn>prefix language model (LM)</dfn> combines the two <a class="xref" href="#mask">attention patterns</a> in one stack. Suppose we supply “The bank” as the prefix. “The” can read “bank”, and “bank” can read “The”. Neither can see “is” or “flooded”. The model generates the continuation from left to right ${cite('dong','raffel')}.|
+Compare <strong>Encoder-decoder</strong> and <strong>Prefix LM</strong> below. Both maps allow the same connections. The encoder-decoder uses cross-attention to read the source, while the prefix LM uses a single self-attention mask. Giving a causal decoder a prompt doesn’t change its mask: “The” still can’t read “bank”.|
 The table suggests starting points. A <a class="xref" href="#generate">causal decoder can classify</a>, and an encoder-decoder can write a label ${cite('raffel')}. Training matters too ${cite('wang22','tay')}. Compare quality, speed and resource use on examples from your task.`);
 $('glance').querySelector('.prose p:last-child').insertAdjacentHTML('beforebegin',`<table class="glance"><thead><tr><th scope="col">Design</th><th scope="col">Who can see what</th><th scope="col">Example training tasks</th><th scope="col">Typical outputs</th><th scope="col">Examples</th></tr></thead><tbody>
 <tr><th scope="row">Encoder only</th><td data-label="Who can see what">Tokens can use context on both sides. Some layers may restrict attention to a local window.</td><td data-label="Training tasks">Recover masked tokens or predict a label</td><td data-label="Outputs">Labels, tags, embeddings</td><td data-label="Examples">BERT ${cite('devlin')}, ModernBERT ${cite('warner')}, ViT ${cite('dosovitskiy')}</td></tr>
