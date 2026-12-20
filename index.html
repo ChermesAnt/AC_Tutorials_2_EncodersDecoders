@@ -1,0 +1,1343 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Antonio Criminisi">
+<title>2. Encoders &amp; Decoders in Transformers | AC Tutorials</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+html[data-theme="light"] {
+  --cp-bg-cool: color-mix(in srgb, var(--cp-surface-soft) 95%, var(--cp-link));
+  --cp-bg: color-mix(in srgb, var(--cp-bg-cool) 72%, var(--cp-surface));
+  --cp-bg-light: color-mix(in srgb, var(--cp-bg-cool) 45%, var(--cp-surface));
+}
+/* Colour roles in the panels: receiver (crimson), senders and messages (blue), scores and weights (amber). */
+html {
+  --cp-title-ink: CanvasText;
+  --role-receiver: var(--cp-accent);
+  --role-receiver-soft: var(--cp-accent-soft);
+  --role-sender: var(--cp-link);
+  --role-sender-soft: color-mix(in srgb, var(--cp-link) 12%, transparent);
+  --role-weight: color-mix(in srgb, var(--cp-warning) 55%, var(--cp-text));
+  --role-weight-fill: var(--cp-warning);
+  --role-weight-soft: color-mix(in srgb, var(--cp-warning) 20%, transparent);
+  --role-weight-ink: var(--cp-text);
+}
+html[data-theme="dark"] { --role-weight-ink: var(--cp-surface); }
+* { box-sizing: border-box; }
+html { accent-color: var(--cp-accent); }
+body {
+  margin: 0; background: var(--cp-bg); color: var(--cp-text);
+  font: 17px/1.55 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+html[data-theme="light"] body {
+  background-image: linear-gradient(125deg, var(--cp-bg-light), var(--cp-bg-cool) 45%, var(--cp-bg) 72%, var(--cp-bg-light));
+  background-attachment: fixed;
+}
+html[data-theme="dark"] body { --cp-text-muted: var(--cp-text-soft); }
+main, header, footer { padding-inline: clamp(28px, 3.5vw, 72px); }
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+p { max-width: 70ch; text-wrap: pretty; }
+button, summary, input[type="range"] { cursor: pointer; -webkit-tap-highlight-color: var(--cp-accent-soft); }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-weight: 600; font-size: 15px; color: inherit;
+  padding: 8px 14px; min-height: 40px; border-radius: .625rem;
+  background: var(--cp-surface); border: 1px solid var(--cp-border);
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+button:hover { color: var(--cp-accent); border-color: var(--cp-accent); }
+button.primary, button[aria-pressed="true"] {
+  background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent);
+}
+button.primary:hover, button[aria-pressed="true"]:hover { background: var(--cp-accent-hover); }
+.plain { background: none; border: none; padding-inline: 4px; }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+[hidden] { display: none !important; }
+svg { display: block; max-width: 100%; }
+.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.row, .spread, .mast, .brand, .group { display: flex; align-items: center; gap: 12px; }
+.spread, .mast { justify-content: space-between; }
+.spread, .row { flex-wrap: wrap; }
+.mast { padding: 20px 0; border-bottom: 1px solid var(--cp-border); }
+.brand { font-size: 19px; font-weight: 650; letter-spacing: -.03em; gap: 10px; }
+.brand svg { width: 42px; color: var(--cp-accent); }
+.cover { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; padding: 24px 0 28px; }
+.intro { container-type: inline-size; }
+h1 { color: var(--cp-title-ink); font-size: clamp(22px, 8.8cqi, 88px); font-weight: 650; line-height: 1.02; letter-spacing: -.04em; text-wrap: normal; }
+h1 span { color: var(--cp-accent); display: block; text-wrap: balance; }
+.intro p { margin-top: 20px; color: var(--cp-text-muted); max-width: 43ch; font-size: 18px; }
+.intro .byline { margin: 12px 0 0; font-size: 1em; color: var(--cp-text); align-items: baseline; row-gap: 0; }
+.intro .view-hint { margin-top: 20px; font-size: 14px; color: var(--cp-text-soft); }
+.intro .author { display: inline-grid; }
+.subtle, .note { font-size: 15px; color: var(--cp-text-muted); }
+.scene { margin: auto; width: 100%; max-width: 820px; }
+.scene svg { width: 100%; overflow: visible; stroke: var(--cp-text); stroke-width: 1.45; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.scene .ink { stroke: var(--cp-accent); }
+.paper { fill: var(--cp-bg); }
+.scene .fine { stroke-width: .95; }
+.scene .wash { fill: var(--cp-highlight); stroke: none; }
+.scene text { font: 600 18px "Segoe UI", Aptos, Calibri, sans-serif; fill: var(--cp-accent); stroke: none; }
+.scene .trace { stroke-dasharray: 1; animation: draw .38s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.choice { display: inline-flex; padding: 3px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 13px; gap: 4px; }
+.choice button { min-width: 0; line-height: 1.25; border: none; }
+.choice button:not([aria-pressed="true"]) { background: none; }
+.scene figcaption { display: flex; justify-content: center; margin-top: 8px; }
+.scene button { font-size: 16px; padding: 10px 20px; }
+details { border-top: 1px solid var(--cp-border); scroll-margin-top: 12px; }
+details:last-of-type { border-bottom: 1px solid var(--cp-border); }
+summary {
+  display: grid; grid-template-columns: 48px 1fr auto 24px; align-items: center; gap: 12px;
+  list-style: none; min-height: 48px; padding: 6px 4px;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "+"; font: 300 28px/1 "Segoe UI", sans-serif;
+  color: var(--cp-text-muted); text-align: center;
+}
+details[open] summary::after { content: "\2212"; }
+summary:hover .topic, details[open] .topic, summary:hover::after { color: var(--cp-accent); }
+.index { font-family: Consolas, "Courier New", Courier, monospace; font-variant-numeric: tabular-nums; }
+.index { color: var(--cp-accent); font-size: 16px; }
+.topic { font-size: clamp(20px, 2.2vw, 25px); line-height: 1.25; letter-spacing: -.025em; font-weight: 620; }
+summary .subtle { margin-right: 16px; }
+.lesson { margin: 4px 0 36px; }
+.lesson, .prose { display: grid; gap: 20px; align-content: start; }
+.lesson > *, .prose > * { min-width: 0; }
+.lesson:has(+ .lesson) { margin-bottom: 0; }
+.lesson + .lesson { margin-top: 20px; }
+.lesson > p, .prose > p, .prose .matrix-work > p, .lab .matrix-work > p, .lab > p.note { max-width: none; }
+.lab { padding: clamp(14px, 2.4vw, 26px); background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; }
+.lab > * + * { margin-top: 16px; }
+.lab .choice { background: var(--cp-bg-elevated); }
+.lab .choice button { font-size: 14px; min-height: 36px; padding: 6px 12px; }
+.lab h3 { font-size: 19px; font-weight: 650; letter-spacing: -.015em; }
+/* One maths typeface for every number, symbol and formula. Upright text uses Cambria Math, so HTML formulas
+   match MathML glyph for glyph; italic variables use Cambria, which has a true italic. */
+math { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.1em; }
+.math, .num, .vector, .position, output, sub, sup {
+  font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-variant-numeric: lining-nums tabular-nums;
+}
+i:not(.bar i) { font-family: Cambria, "Cambria Math", "Times New Roman", serif; }
+.math, .position, i:not(.bar i), .vector { font-size: 1.1em; }
+:is(.math, .num, .position, sub, sup, .vector, output) :is(i, .vector, .math, .position) { font-size: 1em; }
+sub, sup { font-size: .72em; line-height: 0; position: relative; vertical-align: baseline; }
+sub { top: .24em; }
+sup { top: -.5em; }
+:is(sub, sup) :is(sub, sup) { font-size: .8em; }
+.formula { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; justify-content: center; padding: 8px 0; }
+.math.nowrap, #multiplication .nowrap { white-space: nowrap; }
+.formula math, math[display="block"], .formula.math, .score-example.math { font-size: 1.38rem; }
+.formula.math.small { font-size: 1.15rem; column-gap: 12px; }
+.accent, .is-receiver { color: var(--role-receiver); }
+.is-sender { color: var(--role-sender); }
+.is-weight { color: var(--role-weight); }
+.note strong { color: var(--cp-text); }
+.vector, .position { white-space: nowrap; }
+.lookup { display: grid; grid-template-columns: 1fr 20px .6fr 20px 1fr 20px 2.8fr; gap: 16px 8px; align-items: center; text-align: center; }
+.lookup .input-row, .lookup .vector, .lookup .axes { display: flex; gap: 4px; align-items: center; justify-content: center; }
+.lookup .input-row > :first-child { width: clamp(42px, 3vw, 54px); }
+.lookup .num, .lookup .math { white-space: nowrap; }
+.lookup .vector span, .states td.num { background: var(--cp-surface-soft); padding: 6px 0; border-radius: 4px; }
+.lookup .vector span, .lookup .axes span { width: clamp(64px, 6vw, 100px); }
+.word { font-weight: 650; }
+.lookup .clue, .clue .word { color: var(--role-sender); }
+.lookup .clue .vector span { background: var(--role-sender-soft); }
+.lookup .subtle { font-size: 14px; }
+#tokens .formula { gap: 4px 8px; align-items: baseline; }
+.arrow { color: var(--cp-text-muted); }
+.animating .lookup > :not(.subtle) { animation: reveal .12s ease-out both; animation-delay: var(--delay); }
+.meaning { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 8px; align-items: center; text-align: center; padding-top: 16px; border-top: 1px solid var(--cp-border); }
+.meaning .subtle { display: block; margin-bottom: 4px; }
+.meaning .icon { color: var(--cp-text-muted); }
+.animating .meaning > div:nth-child(3) { animation: reveal .12s .2s ease-out both; }
+.animating .meaning > div:last-child { animation: reveal .12s .26s ease-out both; }
+@keyframes reveal { from { opacity: 0; transform: translateX(-10px); } }
+.triplet { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; text-align: center; }
+.triplet > div { display: grid; justify-items: center; align-content: start; gap: 6px; }
+.result { text-align: center; font-size: 19px; }
+.result .vector { color: var(--cp-accent); font-weight: 600; }
+.wires { margin: 0 auto; height: 56px; width: 100%; stroke: var(--role-sender); fill: none; }
+.wires path { vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.animating .wires { animation: flow .36s ease-in-out both; }
+@keyframes flow { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes arrive { from { opacity: .2; transform: translateY(-6px); } }
+.mix-matrix { --receiver-width: 32%; width: 100%; max-width: 32em; justify-self: center; table-layout: fixed; border-spacing: 0; text-align: center; }
+.mix-matrix col { width: var(--receiver-width); }
+.mix-matrix th { font-weight: 600; }
+.mix-matrix .math { font-size: 1.4em; }
+.mix-matrix thead tr:last-child th { padding-bottom: 8px; }
+.mix-matrix tbody { position: relative; }
+.mix-matrix tbody td { padding: 6px 0; background: var(--cp-surface); }
+.mix-matrix tbody tr:last-child > * { color: var(--cp-accent); background: var(--cp-highlight); font-weight: 600; }
+.mix-matrix #neighborWeight { color: var(--role-weight-ink); background: var(--role-weight-fill); }
+.mix-matrix thead .mix-clue { color: var(--role-sender); }
+.mix-forms { align-items: stretch; column-gap: clamp(24px, 5vw, 72px); }
+.mix-forms > div { display: grid; grid-template-rows: auto 1fr; place-items: center; gap: 8px; }
+.mix-sources { display: grid; grid-template-columns: 1fr 1fr; text-align: center; gap: 8px; }
+.mix-sources > div { display: grid; gap: 4px; justify-items: center; }
+.mix-sources .word { font-size: 20px; }
+.mix-sources output { font-weight: 700; }
+#mixer .wires { height: 80px; margin: 8px 0; }
+#mixer .wires path { transition: stroke-width .15s; }
+#mixer .wire-wrap { position: relative; }
+#mixer .wire-label { position: absolute; top: 2px; transform: translateX(-50%); font-size: 13px; font-style: italic; color: var(--cp-text-muted); pointer-events: none; }
+#mixer .result { margin-top: 0; text-wrap: balance; }
+#mixer .controls { justify-content: center; padding-top: 12px; border-top: 1px solid var(--cp-border); }
+#mixer .controls input { max-width: 360px; }
+#mixPercent { min-width: 4ch; text-align: right; font-weight: 600; }
+#mixer .mix-sources #sender, #senderMessage, #clueLabel { color: var(--role-sender); }
+#strength { accent-color: var(--role-weight-fill); }
+#mixer.animating .mix-sources output { animation: arrive .2s ease-out both; }
+#mixer.animating .wires { animation-delay: .18s; }
+#mixer.animating .result { animation: arrive .2s .5s ease-out both; }
+.mix-map { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 20px; }
+.mix-map figcaption { display: grid; gap: 12px; max-width: 34ch; }
+.embedding-map { width: 100%; max-width: 380px; justify-self: center; font-size: 15px; fill: var(--cp-text); }
+#mapAxes .grid { stroke: var(--cp-border); fill: none; }
+#mapAxes .axis { stroke: var(--cp-border-strong); fill: none; }
+#mapAxes .ticks { font-size: 13px; fill: var(--cp-text-muted); }
+.embedding-map .guide { stroke: var(--cp-accent); stroke-dasharray: 4 4; fill: none; }
+#mapReferences .start { stroke: var(--cp-text); stroke-width: 1.5; fill: var(--cp-surface); }
+html[data-clue="river"] { --river-dot: var(--role-sender); }
+html[data-clue="savings"] { --savings-dot: var(--role-sender); }
+.embedding-map .marker { fill: var(--cp-accent); font-weight: 700; }
+:is(#mapAxes, #mapReferences, #bankMarker, #bankTrail) text { paint-order: stroke; stroke: var(--cp-surface); stroke-width: 3px; }
+.bank-motion { transform: var(--bank-point); transition: transform .12s ease-out; }
+#mixer.animating .bank-motion { animation: move-bank .32s cubic-bezier(.2,.7,.3,1) .27s backwards; }
+@keyframes move-bank { from { transform: translate(0, 0); } }
+#mixArithmetic, #attnArithmetic, #qkvArithmetic { display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+#mixArithmetic b, #attnArithmetic b, #qkvArithmetic b { display: block; font: 600 15px "Segoe UI", Aptos, Calibri, sans-serif; }
+#mixArithmetic strong, #attnArithmetic strong, #qkvArithmetic strong { color: var(--cp-accent); }
+#attnArithmetic > * { display: grid; gap: 8px; }
+/* Worked-out sums sit a step below the body text so they support the visuals rather than compete with them. */
+:is(#mixArithmetic, #attnArithmetic, #qkvArithmetic, #pairScore, .products, .breakdown .math, #inputX .coordinates) { font-size: 15.5px; line-height: 1.5; }
+.states { width: 100%; border-spacing: 4px 8px; text-align: center; font-size: min(1em, 18px); }
+.states th { font-weight: 600; }
+.states th:first-child { text-align: left; }
+.states td.num { width: 15%; min-width: 7.5ch; }
+.states tr:not(:first-child) .num { color: var(--cp-accent); background: var(--cp-accent-soft); font-weight: 600; }
+.states tr > :last-child { padding-left: 12px; text-align: left; }
+#mixer.animating .states tbody tr:nth-child(2) { animation: arrive .2s .68s ease-out both; }
+#mixer.animating .states tbody tr:last-child { animation: arrive .2s .9s ease-out both; }
+.score-inputs { width: 100%; border-spacing: 4px; text-align: center; }
+.phases { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.phase { display: grid; gap: 6px; align-content: start; padding: 14px 18px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 10px; }
+.phase:first-child { background: var(--cp-surface-soft); border-style: dashed; border-color: var(--cp-border-strong); }
+.phase > b { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--cp-text-muted); }
+.phase > p { font-size: 15px; color: var(--cp-text-soft); }
+.phase ul { gap: 4px; margin-top: 4px; }
+.score-inputs th { font-weight: 600; }
+.score-inputs tr:not(.subtle) > :first-child { text-align: left; }
+.score-inputs td.num { width: 16%; background: var(--cp-surface); border-radius: 4px; padding-block: 4px; }
+.score-inputs .row-name, .score-inputs td.row-name.math { width: auto; background: none; text-align: right; white-space: nowrap; padding-inline-end: 4px; }
+.score-inputs td.factor { color: var(--cp-accent-fg); background: var(--role-receiver); font-weight: 700; }
+.score-inputs td.factor.from-sender { background: var(--role-sender); }
+#qkvRows td { width: 19%; }
+#qkvRows .clue td { background: var(--role-sender-soft); font-weight: 600; }
+#qkvRows .clue td:nth-child(2), #qkvRows .clue td:nth-child(3) { color: var(--role-sender); }
+#qkvRows .clue td:nth-child(n+4) { color: var(--role-weight); }
+.big-idea { padding: 14px 18px; border-left: 4px solid var(--cp-accent); background: var(--cp-accent-soft); border-radius: 0 10px 10px 0; font-size: 1.06em; }
+.prose ul, .prose ol { display: grid; gap: 8px; margin: 0; padding-left: 1.3em; }
+.prose ul.toy-list { gap: 4px; font-size: 15px; }
+.prose li::marker { color: var(--cp-accent); }
+#attnMap .bank-motion { transition: transform .4s cubic-bezier(.2,.7,.3,1); }
+.lining-arrows path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.lining-arrows marker path { stroke: none; }
+.lining-arrows #headBank path { fill: var(--cp-accent); }
+.lining-arrows #headClue path { fill: var(--role-sender); }
+.lining-arrows .to-bank { stroke: var(--cp-accent); }
+.lining-arrows .to-clue { stroke: var(--role-sender); }
+.lining-arrows .angle { stroke: var(--cp-text-muted); stroke-width: 1.2; }
+.lining-arrows text { font-size: 13px; fill: var(--cp-text-muted); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--cp-surface); stroke-width: 3px; }
+html[data-clue="river"] .lining-arrows .to-savings, html[data-clue="savings"] .lining-arrows .to-river { display: none; }
+#player .mix-map { padding-top: 16px; border-top: 1px solid var(--cp-border); }
+.lining-arrows #headQkv path { fill: var(--cp-accent); }
+.lining-arrows #headQkvClue path { fill: var(--role-sender); }
+.lining-arrows #headQkvOld path { fill: var(--cp-text-muted); }
+.lining-arrows .was-bank { stroke: var(--cp-text-muted); stroke-width: 2; stroke-dasharray: 5 5; }
+#qkvOldPoint circle { fill: var(--cp-surface); stroke: var(--cp-text-muted); stroke-width: 1.5; }
+#qkvOldPoint text { font-size: 13px; fill: var(--cp-text-muted); text-anchor: middle; paint-order: stroke; stroke: var(--cp-surface); stroke-width: 3px; }
+#qkvFigure { margin-block: 24px; padding: clamp(14px, 2.4vw, 26px); background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; }
+#qkvFigure figcaption .plain { justify-self: start; }
+.score-inputs thead th .note { display: block; font-size: 13px; font-weight: 400; line-height: 1.3; }
+.score-example { text-align: center; }
+.score-example .accent { font-weight: 600; }
+.prose > .math-toggle { justify-self: start; }
+#calculation .prose p .math { white-space: nowrap; }
+#calculation .prose p .math.wrap { white-space: normal; }
+#calculation .prose p .math.wrap > span { white-space: nowrap; }
+.rule { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 32px; }
+.rule .math { white-space: nowrap; }
+.rule math { font-size: 1.12em; }
+.score-pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; gap: 8px; }
+.score-pair > div { display: grid; justify-items: center; gap: 4px; }
+.score-pair b { font-size: 20px; }
+.score-pair .icon { width: 36px; height: 36px; color: var(--cp-text-muted); }
+#pairKey { color: var(--role-sender); font-weight: 600; }
+#pairQuery { color: var(--role-receiver); font-weight: 600; }
+.qkv { align-items: baseline; row-gap: 20px; }
+.qkv > span { white-space: nowrap; }
+.labeled { --role: var(--role-receiver); display: inline-flex; flex-direction: column; align-items: center; }
+.labeled.from-sender { --role: var(--role-sender); }
+.labeled .brace { align-self: stretch; height: 7px; margin-top: 2px; border: 1.5px solid var(--role); border-top: 0; border-radius: 0 0 6px 6px; }
+.labeled .tag { margin-top: 3px; color: var(--role); font-size: .72em; line-height: 1.2; }
+.labeled .tag > span { font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; font-size: .9em; font-weight: 600; }
+.animating .score-pair .icon { animation: reveal .23s ease-out both; }
+#pairScore { text-align: center; }
+.animating #pairScore { animation: arrive .2s .23s ease-out both; }
+.math-toggle { display: block; color: var(--cp-accent); text-align: left; }
+#inputX { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.coordinates { display: flex; justify-content: space-around; gap: 4px; flex: 1 0 260px; padding: 10px 4px; background: var(--cp-bg-elevated); border-radius: 8px; }
+.coordinates span { white-space: nowrap; }
+.breakdown { display: grid; grid-template-columns: 1fr 2.8fr auto; align-items: center; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--cp-border); }
+.breakdown .math { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.breakdown .math > span:first-child { min-width: 4em; }
+.breakdown .vector { color: var(--role-sender); font-weight: 600; }
+.breakdown #q { color: var(--role-receiver); }
+.animating .breakdown .vector { animation: arrive .2s ease-out both; animation-delay: var(--delay); }
+.breakdown:nth-child(2) { --delay: .2s; }
+.breakdown:nth-child(3) { --delay: .4s; }
+.breakdown .via { display: block; margin-top: 2px; color: var(--cp-text-muted); font-size: 15px; font-weight: 400; }
+#ruleRows .breakdown { cursor: pointer; padding-inline: 10px; margin-inline: -10px; transition: background-color .2s ease-out; }
+#ruleRows .breakdown:hover { background: var(--cp-surface-soft); }
+#ruleRows .breakdown:is(:hover, .active) { border-radius: 10px; border-top-color: transparent; }
+#ruleRows .breakdown:is(:hover, .active) + .breakdown { border-top-color: transparent; }
+#ruleRows .breakdown.active { background: var(--cp-accent-soft); }
+#ruleRows .breakdown.active .via { color: var(--cp-accent); }
+.lab-lead { margin-top: 4px; }
+.matrix-work { border-top: 1px solid var(--cp-border); padding-top: 20px; }
+.matrix-work > * + * { margin-top: 12px; }
+#weightSummary { font-size: 15px; }
+#multiplication { display: flex; align-items: center; justify-content: center; gap: 16px 36px; flex-wrap: wrap; }
+.weights-grid { display: grid; grid-template-columns: repeat(2, 1fr); position: relative; padding: 4px 8px; gap: 4px; }
+:is(.weights-grid, .mix-matrix tbody)::before, :is(.weights-grid, .mix-matrix tbody)::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; border-block: 2px solid; }
+:is(.weights-grid, .mix-matrix tbody)::before { left: var(--receiver-width, 0); border-left: 2px solid; }
+:is(.weights-grid, .mix-matrix tbody)::after { right: 0; border-right: 2px solid; }
+.weights-grid > span { display: grid; text-align: center; min-width: 38px; }
+.products { display: grid; gap: 12px; }
+.products > div { padding: 4px 8px; }
+.products .zero, .weights-grid .zero { color: var(--cp-text-muted); }
+#multiplication { --role: var(--role-sender); }
+#multiplication[data-role="q"] { --role: var(--role-receiver); }
+.products strong, .weights-grid b, #multiplication .group strong { color: var(--role); }
+.animating .weights-grid > span, .animating .products > div { animation: trace-column .68s ease-in-out both; }
+.animating .weights-grid > span + span, .animating .products > div + div { animation-delay: .68s; }
+@keyframes trace-column { 15%, 78% { background: var(--cp-highlight); } }
+.steps { display: flex; gap: 4px; flex: 1; }
+.steps button {
+  flex: 1; padding: 8px 4px; min-height: 44px; border: 0; border-radius: 0;
+  color: var(--cp-text-muted); background: none; border-bottom: 2px solid var(--cp-border);
+}
+.steps [aria-current="step"] { color: var(--cp-accent); border-color: var(--cp-accent); }
+.steps button:hover { background: var(--cp-accent-soft); color: var(--cp-accent); }
+#play { min-width: 116px; }
+.player { align-items: center; gap: 24px; }
+.controls { display: flex; align-items: center; column-gap: 16px; row-gap: 4px; flex-wrap: wrap; }
+.controls input { flex: 1; min-width: 100px; max-width: 280px; height: 36px; margin: 0; }
+.controls .plain { font-size: 14px; color: var(--cp-accent); }
+.explain { margin-inline: auto; text-align: center; font-size: 15px; max-width: none; }
+#player > * + * { margin-top: 10px; }
+#player .explain, #player #try { line-height: 1.45; }
+.stage { background: var(--cp-bg-elevated); border-radius: 10px; padding: 10px 12px; }
+.stage .formula { padding: 0 0 4px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); }
+.stack > * { grid-area: 1 / 1; }
+.stack > [aria-hidden] { visibility: hidden; }
+#equation { place-items: center; }
+#total { align-items: center; }
+.stage .word { font-size: 16px; line-height: 1.3; }
+.stage .word .note { display: block; font-weight: 400; }
+.stage .triplet { gap: 4px; }
+.stage .triplet > div { gap: 2px; }
+.stage .num { font-size: 16px; }
+.stage .value { font-size: 20px; color: var(--role-weight); font-weight: 650; }
+.stage .value.message { color: var(--role-sender); }
+.bar { background: var(--cp-border); height: 9px; width: 84%; border-radius: 4px; display: block; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--role-weight-fill); transform-origin: left; transform: scaleX(var(--share)); transition: transform .28s ease-out; }
+.animating .stage .triplet > div > :nth-child(2) { animation: arrive .2s ease-out both; }
+.animating .stage .triplet > div > :nth-child(3) { animation: arrive .2s .2s ease-out both; }
+.animating .stage .triplet > div > :nth-child(4) { animation: arrive .2s .41s ease-out both; }
+.animating .stage .bar i { animation: grow .34s .45s ease-out both; }
+@keyframes grow { from { transform: scaleX(0); } }
+.stage-end { display: grid; align-content: center; margin-top: 8px; text-align: center; }
+.animating .stage-end > .note { animation: arrive .2s .59s ease-out both; }
+.paused > .stage * { animation-play-state: paused !important; }
+.heat { display: grid; grid-template-columns: minmax(88px, 1fr) repeat(3, minmax(0,1fr)); align-items: center; text-align: center; gap: 6px; }
+.heat button { border: none; padding-inline: 8px; }
+.heat .cell { position: relative; isolation: isolate; padding: 12px 0; border-radius: 6px; font-variant-numeric: tabular-nums; background: var(--cp-surface-soft); }
+.heat .cell::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--role-weight-fill); opacity: var(--amount); z-index: -1; transition: opacity .4s; }
+.heat .selected { outline: 1px solid var(--cp-accent); }
+.heat .masked { color: var(--cp-text-muted); font-size: 14px; }
+.heat.unmask .future { animation: reveal .2s ease-out both; }
+.heat.unmask .future + .future { animation-delay: .09s; }
+#useGrid { display: grid; grid-template-columns: minmax(64px, auto) repeat(3, minmax(0, 1fr)) minmax(112px, auto); align-items: center; gap: 6px; text-align: center; }
+#useGrid .word { font-weight: 600; }
+#useGrid .cell { padding: 10px 0; border-radius: 6px; font-size: 14px; }
+#useGrid .reads { background: var(--role-weight-soft); }
+#useGrid .blocked { color: var(--cp-text-muted); outline: 1px dashed var(--cp-border-strong); outline-offset: -1px; }
+#useGrid .answer { color: var(--cp-danger); outline-color: currentColor; font-weight: 600; }
+#useGrid .target { text-align: left; font-size: 14px; color: var(--cp-text-muted); }
+#useGrid .target b { color: var(--cp-text); }
+#useGrid .kept { color: var(--cp-text-muted); }
+#useGrid .new { animation: reveal .25s ease-out both; }
+.mask-uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mask-use { display: grid; gap: 8px; align-content: start; padding: 14px 16px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 10px; }
+.mask-use > b { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--cp-text-muted); }
+.mask-use > p { font-size: 15px; }
+.mask-use .minis { display: flex; gap: 12px; }
+.mask-use .minis > span { display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--cp-text-muted); }
+.mask-use .mini { margin-top: 0; }
+footer { display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding-block: 24px 36px; }
+footer a { color: inherit; text-underline-offset: 4px; }
+/* Citations read as quiet asides that still invite a click. */
+.cite { color: var(--cp-text-muted); font-size: .9em; white-space: normal; }
+a.cite, .cite a { color: var(--cp-text-muted); text-decoration: underline dotted var(--cp-border-strong); text-underline-offset: 3px; }
+a.cite:hover, .cite a:hover, a.cite:focus-visible, .cite a:focus-visible { color: var(--cp-accent); text-decoration-color: currentColor; }
+th .cite, footer .cite { font-size: 1em; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.recipes { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
+.recipes th, .recipes td { padding: 8px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--cp-border); }
+.recipes thead th { border-top: 0; color: var(--cp-text-muted); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.recipes tbody th { font-weight: 600; }
+.recipes tbody th .cite { display: block; font-weight: 400; font-size: 13px; }
+.recipes td.glyph { width: 46px; padding-right: 4px; }
+.recipes tr.baseline > * { background: var(--role-weight-soft); }
+.recipes tr.baseline > :first-child { border-radius: 10px 0 0 10px; }
+.recipes tr.baseline > :last-child { border-radius: 0 10px 10px 0; }
+.recipes tr.baseline > *, .recipes tr.band > th, .recipes tr.baseline + tr > * { border-top: 0; }
+.recipes tr.band > th { padding: 18px 10px 6px; color: var(--cp-accent); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.recipes tr.band span { margin-right: 8px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 11px; letter-spacing: .06em; }
+.recipes tr.band + tr > * { border-top: 0; }
+/* A thumbnail of the 5 by 5 mixing matrix, shaded like the weights in section 7. */
+.mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; width: 40px; aspect-ratio: 1; padding: 3px; margin-top: 2px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 6px; }
+.mini span { position: relative; border-radius: 1.5px; background: var(--cp-surface-soft); }
+.mini span::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--role-weight-fill); opacity: var(--a, 0); transition: opacity .7s ease-in-out; }
+.mini span.masked { background: transparent; outline: 1px dashed var(--cp-border); outline-offset: -1px; }
+.verdict { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; --tone: var(--role-weight-fill);
+  color: color-mix(in srgb, var(--tone) 62%, var(--cp-text)); background: color-mix(in srgb, var(--tone) 16%, transparent); }
+.verdict.good { --tone: var(--cp-success); }
+.verdict.mixed { --tone: var(--cp-link); }
+.verdict.poor { --tone: var(--cp-danger); }
+.lesson.reading .prose { max-width: 92ch; }
+.prose h3 { margin-top: 8px; font-size: 19px; font-weight: 650; letter-spacing: -.015em; }
+.prose ol.refs { gap: 6px; padding-left: 2.2em; font-size: 15px; line-height: 1.45; }
+.refs li { padding: 4px 10px; margin-inline: -10px; border-radius: 8px; scroll-margin-top: 24px; }
+.refs li:target { background: var(--cp-highlight); }
+.refs cite { font-style: italic; }
+.refs a { color: var(--cp-link); overflow-wrap: anywhere; }
+.refs .note { display: block; font-size: 14px; }
+@media (min-width: 1200px) {
+  .intro p { max-width: 56ch; font-size: clamp(18px, 1.2vw, 22px); }
+  .lesson {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(32px, 3vw, 72px);
+    align-items: start;
+    font-size: clamp(17px, 1vw, 21px);
+  }
+  /* Each lab stays still beside its text; a lab taller than the window scrolls inside its own panel. */
+  .lesson > .lab {
+    grid-column: 2; grid-row: 1 / 3; position: sticky; top: 24px;
+    max-height: calc(100dvh - 48px); overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--cp-border-strong) transparent;
+  }
+  .lesson > .lab:first-child + .prose:last-child { grid-row: 1 / 3; }
+  .lesson.reading { grid-template-columns: minmax(0, 1fr); }
+  .mask-uses { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  main, header, footer { padding-inline: 24px; }
+  .cover { gap: 20px; padding-block: 20px 24px; }
+  .scene button { padding: 10px 12px; font-size: 15px; }
+  summary { grid-template-columns: 40px 1fr 24px; gap: 3px 8px; }
+  summary .subtle { grid-column: 2; margin: 0; }
+  summary::after { grid-column: 3; grid-row: 1 / 3; }
+  .index { grid-row: 1 / 3; }
+  .lesson { margin-top: 12px; }
+}
+@media (max-width: 720px) {
+  .mask-uses { grid-template-columns: 1fr; }
+  #useGrid { grid-template-columns: minmax(56px, auto) repeat(3, minmax(0, 1fr)) minmax(84px, auto); gap: 4px; }
+  #useGrid .cell, #useGrid .target { font-size: 12px; }
+  #useGrid .word { font-size: 14px; overflow-wrap: anywhere; }
+  main, header, footer { padding-inline: 20px; }
+  .mast { padding-block: 12px; }
+  .cover { grid-template-columns: 1fr; padding-block: 16px 20px; gap: 16px; }
+  .intro p { margin-top: 16px; font-size: 17px; }
+  .scene { max-width: 440px; }
+  .lab { padding: 16px 12px; }
+  .player { gap: 12px; }
+  .steps { flex-basis: 100%; }
+  #play { width: 100%; }
+  .heat { gap: 4px; }
+  .heat button { padding-inline: 6px; }
+  .heat .word, .heat .cell { font-size: 15px; }
+  .controls label { flex-basis: 100%; }
+  .triplet { gap: 4px; }
+  .result { font-size: 16px; }
+  .stage .num, .steps button, .stage .note { font-size: 14px; }
+  .stage .value { font-size: 16px; }
+  .stage { padding: 12px 4px; }
+  .stage .vector { font-size: 14px; }
+  .lesson { font-size: 16px; gap: 16px; }
+  .lesson + .lesson { margin-top: 16px; }
+  .lab .choice { max-width: 100%; }
+  .lookup { grid-template-columns: 1fr 12px .55fr 12px 1fr 12px 2.8fr; gap: 12px 4px; }
+  .lookup .arrow { font-size: 13px; }
+  .lookup .input-row > :first-child { width: 32px; }
+  .lookup .vector, .lookup .axes { gap: 2px; }
+  .lookup .num, .lookup .vector { font-size: 14px; }
+  .lookup .vector span, .lookup .axes span { width: clamp(50px, 12vw, 64px); }
+  .formula math, .formula.math, .score-example.math { font-size: 1.15rem; }
+  .lookup .subtle { font-size: 13px; }
+  .states { border-spacing: 2px 6px; font-size: 14px; }
+  .states tr > :last-child { padding-left: 6px; }
+  .breakdown { grid-template-columns: 1fr auto; gap: 4px; }
+  .breakdown .math { grid-column: 1 / -1; grid-row: 2; font-size: 17px; gap: 4px 12px; }
+  .breakdown .math > span:first-child { min-width: 0; }
+  .products { font-size: 16px; }
+  .products > div { padding-inline: 0; }
+  .stage .triplet .num { overflow-wrap: anywhere; }
+  .brand { font-size: 17px; gap: 6px; }
+  .brand svg { width: 32px; }
+  summary { grid-template-columns: 28px 1fr 20px; padding-inline: 0; }
+  summary .subtle, footer.subtle { font-size: 14px; }
+}
+@media (max-width: 580px) {
+  .recipes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .recipes, .recipes tbody, .recipes tr, .recipes th, .recipes td { display: block; }
+  .recipes tbody tr:not(.band) { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 10px; padding: 10px 0; border-top: 1px solid var(--cp-border); }
+  .recipes tbody tr.baseline { padding-inline: 8px; border-radius: 10px; background: var(--role-weight-soft); }
+  .recipes tr.band + tr, .recipes tr.baseline + tr { border-top: 0; }
+  .recipes tbody tr > * { padding: 2px 0; border: 0; background: none !important; }
+  .recipes td.glyph { grid-row: 1 / span 3; width: auto; }
+  .recipes tr.band > th { padding: 16px 0 4px; }
+  .recipes tbody th .cite { display: inline; margin-left: 6px; }
+  .recipes td:nth-of-type(2)::before { content: "Changes: "; font-weight: 600; color: var(--cp-text-muted); }
+  .phases { grid-template-columns: 1fr; }
+  .lookup { grid-template-columns: 1fr auto 1fr auto; font-size: 14px; }
+  .lookup .subtle { white-space: nowrap; }
+  .lookup .arrow { display: none; }
+  .mix-matrix { font-size: 14px; }
+  .mix-sources .word { font-size: 17px; }
+  .mix-map { grid-template-columns: 1fr; gap: 12px; }
+  .mix-map figcaption { max-width: none; text-align: center; }
+  .embedding-map { max-width: 320px; }
+  .score-inputs { font-size: 14px; border-spacing: 2px 4px; }
+  .score-inputs td.num { width: 15%; }
+  .score-inputs th span { display: block; }
+  .score-example.math { font-size: 17px; }
+  #multiplication .group { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  #multiplication .group > :first-child { flex-basis: 100%; text-align: center; }
+  .weights-grid > span { min-width: 24px; }
+  .meaning { grid-template-columns: auto 1fr; text-align: left; gap: 4px 12px; }
+  .meaning > div { grid-column: 2; }
+  .meaning .icon { grid-column: 1; transform: rotate(90deg); }
+  .meaning .subtle { margin-bottom: 0; }
+  .states, .states thead, .states tbody { display: block; }
+  .states tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-items: center; }
+  .states thead { font-size: 13px; margin-bottom: 4px; }
+  .states thead th:last-child { display: none; }
+  .states tr + tr { margin-top: 12px; }
+  .states td.num { width: auto; }
+  .states tr > :last-child { grid-column: 1 / -1; padding: 0; }
+}
+@media (max-width: 410px) {
+  .lookup { column-gap: 3px; }
+  .lookup .num, .lookup .vector { font-size: 13px; }
+  #tokens .formula { font-size: 15px; }
+  main, header, footer { padding-inline: 14px; }
+  .lab { margin-inline: -6px; padding-inline: 10px; }
+  .lab .choice button { padding-inline: 8px; }
+  .scene button { padding-inline: 10px; font-size: 14px; }
+  .score-pair .note { font-size: 13px; }
+  .score-pair .icon { width: 24px; }
+  .score-pair .vector, #pairScore { font-size: 15px; }
+  .mix-sources .vector { font-size: 14px; }
+  .heat { grid-template-columns: 76px repeat(3, minmax(0,1fr)); }
+  .heat button, .heat .cell, .heat .word, .heat .subtle { font-size: 13px; }
+  #useGrid { grid-template-columns: 1.1fr repeat(3, minmax(0, 1fr)) 1.3fr; }
+  #useGrid .word, #useGrid .subtle { font-size: 12px; }
+  #multiplication .group { font-size: 16px; }
+  .stage .num, .stage .triplet .vector { font-size: 12px; }
+  .score-inputs { border-spacing: 1px 4px; }
+  .score-inputs .eq { display: none; }
+  .coordinates { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.demo{display:grid;gap:12px;align-content:start;min-width:0}
+.demo p,.scene p{max-width:none}
+.demo h3{font-size:19px}
+.demo .row{gap:8px}
+.demo button{padding:8px 12px}
+.demo input{width:100%;min-width:0}
+.demo button:disabled{opacity:.45;cursor:default}
+.demo output,.result{display:block;background:var(--cp-accent-soft);border-left:3px solid var(--cp-accent);padding:12px 16px;overflow-wrap:anywhere}
+.demo code,.equation{font:16px/1.6 Consolas,"Courier New",Courier,monospace;overflow-wrap:anywhere}
+.demo .track{display:block;background:var(--cp-border);height:10px;border-radius:10px;overflow:hidden;margin:6px 0 12px}
+.track i{display:block;background:var(--cp-accent);height:100%}
+.matrixGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:center;text-align:center;font-size:14px}
+.matrixGrid button{padding:4px 0;font-size:14px}
+.matrixGrid b{padding:9px 0;border-radius:6px;background:var(--cp-surface-soft);font-weight:400}
+.matrixGrid .permit{background:var(--cp-highlight);color:var(--cp-accent)}
+.matrixGrid .focusRow{background:var(--cp-accent);color:var(--cp-accent-fg)}
+.scene .neutral{fill:var(--cp-text);font-size:16px}
+.scene .subtle{text-align:center;margin:12px auto;min-height:3.1em}
+.scene .choice{max-width:100%}
+.scene button{padding-inline:12px}
+.demo .tokens{display:flex;gap:6px;flex-wrap:wrap}
+.tokens span{padding:6px 10px;background:var(--cp-surface-soft);border:1px solid var(--cp-border);border-radius:8px}
+.tokens .hot{border-color:var(--cp-accent);color:var(--cp-accent);background:var(--cp-highlight)}
+.demo .stackBox{padding:12px;border:1px solid var(--cp-border);text-align:center;border-radius:10px}
+.demo .stackBox strong{color:var(--cp-accent)}
+.demo .stackBox+.stackBox{margin-top:8px}
+.demo select{width:100%;font:inherit;color:inherit;background:var(--cp-surface);border:1px solid var(--cp-border-strong);padding:10px;border-radius:10px}
+.demo .equation{padding:12px;background:var(--cp-surface-soft)}
+.demo .plain{color:var(--cp-accent);justify-self:start;text-align:left}
+.demo .spread{gap:4px}
+.demo > *{margin-top:0}
+.lesson-map{width:100%;min-width:0;margin:0;display:grid;justify-items:center;gap:6px}
+.lesson-map svg{display:block;width:100%;max-width:400px;fill:var(--cp-text);font:13px "Segoe UI",Aptos,Calibri,sans-serif}
+.lesson-map figcaption{width:100%;max-width:60ch;line-height:1.45}
+.lesson-map .grid{stroke:var(--cp-border);fill:none}
+.lesson-map .axis{stroke:var(--cp-border-strong);fill:none}
+.lesson-map .curve,.lesson-map .alt,.lesson-map .guide{stroke:var(--cp-accent);stroke-width:2.2;fill:none;stroke-linecap:round}
+.lesson-map .alt{stroke:var(--cp-text-muted);stroke-dasharray:5 4}
+.lesson-map .guide{stroke-width:1.2;stroke-dasharray:3 3}
+.lesson-map .spot{fill:var(--cp-accent);stroke:var(--cp-surface);stroke-width:1.5}
+.lesson-map .other{fill:var(--cp-surface);stroke:var(--cp-text-muted);stroke-width:1.6}
+.lesson-map .shade{fill:var(--cp-highlight)}
+.lesson-map .label{paint-order:stroke;stroke:var(--cp-surface);stroke-width:3px;font-weight:600}
+.lesson-map .tick{fill:var(--cp-text-muted);font-size:12px}
+.lesson-map .moving{transition:transform .28s ease-out}
+.lesson-map h3{font-size:17px;margin:0}
+#glance .lesson-map,#references .lesson-map{margin-block:12px}
+#bankMap{max-width:340px}
+#bankMap .bank-motion{transition:transform .45s ease-in-out}
+#bankMap .clues{fill:var(--cp-text-muted);font-size:13px}
+#bankMap .selected{fill:var(--cp-accent);font-weight:650}
+#mapReferences.pooling > :not(.selected){display:none}
+#bankMap .pool-line{stroke:var(--cp-border-strong);stroke-dasharray:3 3}
+#bankMap .mean{animation:arrive .3s ease-out both}
+#layerNote{font-family:inherit}
+#layerNote strong{color:var(--cp-accent)}
+#promptParts{display:grid;gap:6px}
+#promptParts b{color:var(--cp-accent)}
+#promptRoutes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+#promptRoutes .stackBox{margin:0;text-align:left}
+#promptRoutes p{margin-top:8px}
+#promptRoutes b{display:block;margin-top:8px}
+#encBlock,#decBlock{transition:opacity .3s ease-out}
+.prose a.xref{color:var(--cp-link);text-underline-offset:3px}
+.glance{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+.glance th,.glance td{padding:10px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--cp-border)}
+.glance thead th{border-top:0;color:var(--cp-text-muted);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.glance tbody th{color:var(--cp-accent);font-weight:650}
+@media(max-width:760px){.glance thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.glance,.glance tbody,.glance tr,.glance th,.glance td{display:block}.glance tbody tr{padding:12px 0;border-top:1px solid var(--cp-border)}.glance tbody th,.glance td{padding:2px 0;border:0}.glance td::before{content:attr(data-label) ": ";font-weight:600;color:var(--cp-text-muted)}}
+.intro p{max-width:52ch}
+@media(max-width:520px){
+ .scene button{padding:8px 6px;font-size:13px}
+ .scene text{font-size:22px}
+ .scene .neutral{font-size:20px}
+ .demo button{font-size:14px;padding:7px}
+ .matrixGrid button{padding:2px}
+ .matrixGrid{font-size:12px}
+ .demo{padding:12px}
+}
+@media(max-width:315px){
+ .mast,.scene .choice{flex-wrap:wrap;gap:4px}
+ .scene .choice{justify-content:center}
+ .cover{grid-template-columns:minmax(0,1fr)}
+ summary{grid-template-columns:22px minmax(0,1fr) 16px;column-gap:4px}
+ .topic{font-size:18px}
+ summary,.prose,.demo{overflow-wrap:anywhere}
+ .big-idea{padding:10px 12px}
+ .matrixGrid{grid-template-columns:4em repeat(4,minmax(0,1fr))}
+ .matrixGrid button{font-size:12px;padding-inline:0}
+ .matrixGrid > span:not(:first-child){writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center}
+}
+</style></head><body id="top"><header>
+  <div class="mast">
+    <div class="brand">
+      <svg viewBox="0 0 44 32" fill="currentColor" aria-hidden="true">
+        <path d="M4 4C20 4 19 16 39 16M4 16H39M4 28C20 28 19 16 39 16" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="4" cy="4" r="3.5"/><circle cx="4" cy="16" r="3.5"/><circle cx="4" cy="28" r="3.5"/><circle cx="38" cy="16" r="5"/>
+      </svg>
+      AC Tutorials
+    </div>
+    <button class="plain" id="expand">Expand all</button>
+  </div>
+</header>
+<main>
+  <div class="cover">
+    <div class="intro">
+      <h1><span>2. Encoders &amp; Decoders</span> in Transformers</h1><p class="byline row"><span class="author"><strong>Antonio Criminisi</strong><span class="subtle">VP Applied Science, Microsoft Teams</span></span> <time class="subtle" datetime="2026-12-19">19 December 2026</time></p><p>“The bank is flooded.” How would you classify this message? What might come next? How would you say it in French? Switch between the three tasks to see how a transformer uses the same four words in different ways.</p>
+<p class="view-hint">Use full-screen mode for larger diagrams. All examples run offline.</p></div>
+<figure class="scene" id="task-diagram">
+<svg viewBox="0 0 520 250" role="img" aria-labelledby="diagramTitle">
+<title id="diagramTitle">Follow the message through the model</title>
+<defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" class="ink"/></marker></defs>
+<g text-anchor="middle"><text x="260" y="26" class="neutral">The bank is flooded</text>
+<g id="encBlock"><rect x="34" y="82" width="188" height="84" rx="12" class="wash"/><rect x="34" y="82" width="188" height="84" rx="12"/>
+<path d="M70 134Q110 84 150 134M110 134Q150 88 190 134M70 134Q130 48 190 134" class="fine"/>
+<g fill="var(--cp-accent)" stroke="none"><circle cx="70" cy="134" r="4"/><circle cx="110" cy="134" r="4"/><circle cx="150" cy="134" r="4"/><circle cx="190" cy="134" r="4"/></g><text x="128" y="156">Encoder</text></g>
+<g id="decBlock"><rect x="298" y="82" width="188" height="84" rx="12" class="wash"/><rect x="298" y="82" width="188" height="84" rx="12"/>
+<path d="M332 134Q392 52 452 134M372 134Q412 82 452 134M412 134Q432 104 452 134" class="fine"/>
+<g fill="var(--cp-accent)" stroke="none"><circle cx="332" cy="134" r="4"/><circle cx="372" cy="134" r="4"/><circle cx="412" cy="134" r="4"/><circle cx="452" cy="134" r="4"/></g><text x="392" y="156">Decoder</text></g>
+<g id="routes"></g><text id="outcome" x="260" y="231"></text></g></svg>
+<figcaption><div id="mode" class="choice"><button>Classify</button><button>Continue</button><button>Translate</button></div></figcaption>
+<p id="caption" class="subtle" aria-live="polite"></p></figure></div>
+<noscript>Enable JavaScript to use this interactive tutorial.</noscript><div id="chapters"></div></main>
+<footer class="subtle"><a href="#top">Top</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+function group(id,fn){
+ const buttons=[...$(id).querySelectorAll('button')];
+ function choose(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));fn(i)}
+ buttons.forEach((b,i)=>b.onclick=()=>choose(i));choose(0);return choose
+}
+group('mode',i=>{
+ $('encBlock').style.opacity=i===1?.2:1;$('decBlock').style.opacity=i===0?.2:1;
+ const paths=[['M260 38V56H128V76','M128 168V191H260V207'],['M260 38V56H392V76','M392 168V191H260V207'],['M260 38V56H128V76','M223 124H293','M392 168V191H260V207']][i];
+ $('routes').innerHTML=paths.map(d=>`<path class="ink trace" pathLength="1" marker-end="url(#arrowhead)" d="${d}"/>`).join('')+(i===2?'<text class="neutral" x="260" y="110">states</text><text class="neutral" x="392" y="58">La …</text><path class="ink" d="M392 63V77" marker-end="url(#arrowhead)"/>':'');
+ $('outcome').textContent=['Topic: flood report','… after heavy rain.','La rive est inondée.'][i];
+ $('caption').textContent=['The encoder reads all four words. A classifier uses the result to choose one label.','The decoder predicts one token, adds it to the text and repeats.','The encoder reads the English once. At each step, the decoder consults that reading and the French it has written so far.'][i]
+});
+const sec=(id,title,subtitle,body,lab)=>{
+ const num=String($('chapters').children.length).padStart(2,'0');
+ $('chapters').insertAdjacentHTML('beforeend',`<details id="${id}"><summary><span class="index">${num}</span><span class="topic">${title}</span><span class="subtle">${subtitle}</span></summary><div class="lesson ${lab?'':'reading'}"><div class="prose">${body.split('|').map((p,i)=>`<p class="${i?'':'big-idea'}">${p}</p>`).join('')}</div>${lab?`<div class="lab demo">${lab}</div>`:''}</div></details>`)
+};
+const buttons=(id,labels)=>`<div class="row" id="${id}">${labels.map(x=>`<button>${x}</button>`).join('')}</div>`;
+const slider=(id,label,min,max,val,step=1)=>`<label for="${id}">${label} <strong id="${id}Value"></strong></label><input type="range" id="${id}" min="${min}" max="${max}" value="${val}" step="${step}">`;
+function bind(id,fn){const run=()=>{$(id+'Value').textContent=$(id).value;fn(+$(id).value)};$(id).oninput=run;run()}
+function bars(id,labels,weights){$(id).innerHTML=labels.map((x,i)=>`<div class="spread"><span>${x}</span><strong>${(100*weights[i]).toFixed(1)}%</strong></div><span class="track"><i style="width:${100*weights[i]}%"></i></span>`).join('')}
+const tokens=(arr,hot)=>arr.map((t,i)=>`<span class="${hot.includes(i)?'hot':''}">${t}</span>`).join('');
+const softmax=a=>{const v=a.map(x=>Math.exp(x-Math.max(...a)));return v.map(x=>x/v.reduce((s,t)=>s+t,0))};
+// Use unit coordinates with the origin at bottom left. Tick labels give each lesson its own units.
+const mapX=x=>72+208*x,mapY=y=>232-208*y;
+const mapLine=(points,style='curve')=>`<polyline class="${style}" points="${points.map(([x,y])=>`${mapX(x)},${mapY(y)}`).join(' ')}"/>`;
+const mapCurve=(fn,style)=>mapLine(Array.from({length:101},(_,i)=>[i/100,fn(i/100)]),style);
+const mapDot=(x,y,style='spot',r=5)=>`<circle class="${style}" cx="${mapX(x)}" cy="${mapY(y)}" r="${r}"/>`;
+const mapText=(x,y,label,dy=-10,anchor='middle')=>`<text class="label" x="${mapX(x)}" y="${mapY(y)+dy}" text-anchor="${anchor}">${label}</text>`;
+const unitTicks=[[0,0],[.5,0.5],[1,1]],percentTicks=[[0,'0%'],[.5,'50%'],[1,'100%']];
+function lessonMap(before,title,xTitle,yTitle,art,caption,xTicks=unitTicks,yTicks=unitTicks,marker=null){
+ const id=before+'Map';
+ let fig=$(id);
+ if(!fig){
+  fig=document.createElement('figure');fig.id=id;fig.className='lesson-map';
+  $(before).before(fig);
+  fig.innerHTML=`<h3></h3><svg viewBox="-14 -10 356 298" role="img"><g></g><g class="moving"><circle class="shade" r="11"/><circle class="spot" r="5.5"/></g></svg><figcaption class="note"></figcaption>`;
+ }
+ const [heading,svg,note]=fig.children;
+ heading.textContent=title;
+ note.textContent=caption;
+ svg.setAttribute('aria-label',`${title}${title.endsWith('?')?'':'.'} Horizontal axis: ${xTitle}. ${yTitle?'Vertical axis: '+yTitle+'. ':''}${caption}`);
+ svg.firstElementChild.innerHTML=`
+  ${xTicks.map(([x,label])=>mapLine([[x,0],[x,1]],'grid')+`<text class="tick" x="${mapX(x)}" y="255" text-anchor="middle">${label}</text>`).join('')}
+  ${yTicks.map(([y,label])=>mapLine([[0,y],[1,y]],'grid')+`<text class="tick" x="62" y="${mapY(y)+4}" text-anchor="end">${label}</text>`).join('')}
+  ${mapLine([[0,1],[0,0],[1,0]],'axis')}
+  <g text-anchor="middle" font-weight="600"><text x="176" y="278">${xTitle}</text><text transform="translate(13 128) rotate(-90)">${yTitle}</text></g>${art}`;
+ const dot=svg.lastElementChild;
+ dot.style.display=marker?'':'none';
+ if(marker)dot.style.transform=`translate(${mapX(marker[0])}px,${mapY(marker[1])}px)`;
+}
+const R={
+vaswani:['Vaswani et al., 2017','Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). <cite>Attention is all you need.</cite> NeurIPS.','1706.03762','The original transformer paired an encoder with a decoder for translation. It used multi-head scaled dot-product attention, causal masking in the decoder and cross-attention to the encoder. Layer normalization followed each residual addition.'],
+sennrich:['Sennrich et al., 2016','Sennrich, R., Haddow, B. and Birch, A. (2016). <cite>Neural machine translation of rare words with subword units.</cite> ACL.','1508.07909','Byte-pair encoding splits rare words into familiar subword pieces.'],
+he:['He et al., 2016','He, K., Zhang, X., Ren, S. and Sun, J. (2016). <cite>Deep residual learning for image recognition.</cite> CVPR.','1512.03385','Residual connections add a learned update to a block’s input.'],
+ba:['Ba et al., 2016','Ba, J. L., Kiros, J. R. and Hinton, G. E. (2016). <cite>Layer normalization.</cite> arXiv preprint.','1607.06450','Layer normalization uses the mean and variance across the features of a single input vector, then applies a learned scale and shift.'],
+xiong:['Xiong et al., 2020','Xiong, R., Yang, Y., He, D., et al. (2020). <cite>On layer normalization in the transformer architecture.</cite> ICML.','2002.04745','Compares normalization after each residual addition (post-LN) with normalization before each sublayer (pre-LN). In their experiments, pre-LN models could train without a learning-rate warm-up.'],
+devlin:['Devlin et al., 2019','Devlin, J., Chang, M.-W., Lee, K. and Toutanova, K. (2019). <cite>BERT: Pre-training of deep bidirectional transformers for language understanding.</cite> NAACL.','1810.04805','A bidirectional encoder pretrained with masked language modeling: 15% of tokens are selected, and of those 80% are replaced by [MASK], 10% by a random token and 10% left unchanged. A [CLS] vector feeds classification heads; per-token heads handle tagging.'],
+radford18:['Radford et al., 2018','Radford, A., Narasimhan, K., Salimans, T. and Sutskever, I. (2018). <cite>Improving language understanding by generative pre-training.</cite> OpenAI technical report.','https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf','GPT: a decoder-only transformer pretrained to predict the next token, then fine-tuned for classification and other tasks using the final token’s representation.'],
+dong:['Dong et al., 2019','Dong, L., Yang, N., Wang, W., et al. (2019). <cite>Unified language model pre-training for natural language understanding and generation.</cite> NeurIPS.','1905.03197','UniLM trains a shared transformer with several attention masks, including bidirectional, left-to-right and sequence-to-sequence masks.'],
+raffel:['Raffel et al., 2020','Raffel, C., Shazeer, N., Roberts, A., et al. (2020). <cite>Exploring the limits of transfer learning with a unified text-to-text transformer.</cite> JMLR, 21(140), 1-67.','1910.10683','T5 expresses tasks as text in, text out. The authors compare several architectures, including a prefix language model. T5 itself uses an encoder and a decoder and learns to restore missing spans of text.'],
+jain:['Jain and Wallace, 2019','Jain, S. and Wallace, B. C. (2019). <cite>Attention is not explanation.</cite> NAACL.','1902.10186','Attention weights often disagree with other measures of which inputs matter.'],
+wiegreffe:['Wiegreffe and Pinter, 2019','Wiegreffe, S. and Pinter, Y. (2019). <cite>Attention is not not explanation.</cite> EMNLP-IJCNLP.','1908.04626','A reply: whether attention counts as an explanation depends on how explanation is defined and tested.'],
+karpukhin:['Karpukhin et al., 2020','Karpukhin, V., Oğuz, B., Min, S., et al. (2020). <cite>Dense passage retrieval for open-domain question answering.</cite> EMNLP.','2004.04906','A dual encoder: questions and passages are encoded separately and compared by dot product, so passage vectors can be indexed in advance.'],
+reimers:['Reimers and Gurevych, 2019','Reimers, N. and Gurevych, I. (2019). <cite>Sentence-BERT: Sentence embeddings using Siamese BERT-networks.</cite> EMNLP-IJCNLP.','1908.10084','Fine-tunes BERT so that sentence embeddings can be compared with cosine similarity, far faster than scoring every pair jointly.'],
+nogueira:['Nogueira and Cho, 2019','Nogueira, R. and Cho, K. (2019). <cite>Passage re-ranking with BERT.</cite> arXiv preprint.','1901.04085','A cross-encoder: BERT reads the query and a passage together and scores their relevance.'],
+warner:['Warner et al., 2025','Warner, B., Chaffin, A., Clavié, B., et al. (2025). <cite>Smarter, better, faster, longer: A modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference.</cite> ACL.','2412.13663','ModernBERT supports 8,192 tokens. Every third layer uses global attention. The other layers use local sliding windows.'],
+brown:['Brown et al., 2020','Brown, T. B., Mann, B., Ryder, N., et al. (2020). <cite>Language models are few-shot learners.</cite> NeurIPS.','2005.14165','GPT-3: a 175-billion-parameter decoder-only model that performs tasks, including translation, from instructions and examples in its prompt. For multiple-choice tasks it compares the likelihood of each completion, usually normalized per token.'],
+holtzman:['Holtzman et al., 2020','Holtzman, A., Buys, J., Du, L., et al. (2020). <cite>The curious case of neural text degeneration.</cite> ICLR.','1904.09751','Nucleus (top-p) sampling: sample only from the smallest set of most likely tokens whose total probability is at least p.'],
+chencodex:['M. Chen et al., 2021','Chen, M., Tworek, J., Jun, H., et al. (2021). <cite>Evaluating large language models trained on code.</cite> arXiv preprint.','2107.03374','Codex: a GPT model fine-tuned on code, evaluated on the HumanEval benchmark.'],
+schick:['Schick et al., 2023','Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023). <cite>Toolformer: Language models can teach themselves to use tools.</cite> NeurIPS.','2302.04761','A language model teaches itself which tools to call, such as a calculator or a search engine, when to call them and with what arguments, writing the calls into the text it generates.'],
+bahdanau:['Bahdanau et al., 2015','Bahdanau, D., Cho, K. and Bengio, Y. (2015). <cite>Neural machine translation by jointly learning to align and translate.</cite> ICLR.','1409.0473','An early use of attention in translation. At each step, a recurrent decoder learns how much weight to give each source position.'],
+lewisbart:['M. Lewis et al., 2020','Lewis, M., Liu, Y., Goyal, N., et al. (2020). <cite>BART: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension.</cite> ACL.','1910.13461','An encoder-decoder pretrained to reconstruct text that has been corrupted, for example by masking spans or shuffling sentences.'],
+radford23:['Radford et al., 2023','Radford, A., Kim, J. W., Xu, T., et al. (2023). <cite>Robust speech recognition via large-scale weak supervision.</cite> ICML.','2212.04356','Whisper pairs an audio encoder with a text decoder. It was trained on 680,000 hours of audio, including transcription and translation examples, and processes audio in 30-second windows.'],
+lewisrag:['P. Lewis et al., 2020','Lewis, P., Perez, E., Piktus, A., et al. (2020). <cite>Retrieval-augmented generation for knowledge-intensive NLP tasks.</cite> NeurIPS.','2005.11401','RAG: a dense retriever supplies passages to a BART generator. The query encoder and the generator are fine-tuned together; the document index stays fixed.'],
+ouyang:['Ouyang et al., 2022','Ouyang, L., Wu, J., Jiang, X., et al. (2022). <cite>Training language models to follow instructions with human feedback.</cite> NeurIPS.','2203.02155','InstructGPT: supervised fine-tuning on written demonstrations, then reinforcement learning from human feedback.'],
+touvron:['Touvron et al., 2023','Touvron, H., Martin, L., Stone, K., et al. (2023). <cite>Llama 2: Open foundation and fine-tuned chat models.</cite> arXiv preprint.','2307.09288','Openly released decoder-only chat models. During supervised fine-tuning, prompts and answers are joined with a special separator token and the loss is computed on answer tokens only.'],
+greshake:['Greshake et al., 2023','Greshake, K., Abdelnabi, S., Mishra, S., et al. (2023). <cite>Not what you’ve signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection.</cite> AISec ’23 (ACM Workshop on Artificial Intelligence and Security).','2302.12173','Instructions planted in retrieved content, such as a web page, can hijack an application built on a language model.'],
+kudo:['Kudo and Richardson, 2018','Kudo, T. and Richardson, J. (2018). <cite>SentencePiece: A simple and language independent subword tokenizer and detokenizer for neural text processing.</cite> EMNLP System Demonstrations.','1808.06226','A tokenizer that learns subword pieces directly from raw text, without language-specific preprocessing.'],
+pope:['Pope et al., 2023','Pope, R., Douglas, S., Chowdhery, A., et al. (2023). <cite>Efficiently scaling transformer inference.</cite> MLSys.','2211.05102','Analyzes prompt processing and token-by-token generation. In one example with standard multi-head attention, a model with over 500 billion parameters caches about 3 TB of keys and values for 512 sequences of 2,048 tokens each. That is roughly three times the size of its weights.'],
+kwon:['Kwon et al., 2023','Kwon, W., Li, Z., Zhuang, S., et al. (2023). <cite>Efficient memory management for large language model serving with PagedAttention.</cite> SOSP.','2309.06180','A request’s key-value cache grows as tokens are processed. PagedAttention lets vLLM allocate fixed-size blocks as needed, reducing wasted memory and allowing larger batches.'],
+izacard:['Izacard and Grave, 2021','Izacard, G. and Grave, E. (2021). <cite>Leveraging passage retrieval with generative models for open domain question answering.</cite> EACL.','2007.01282','Fusion-in-Decoder encodes the question with each retrieved passage and its title separately. The decoder uses cross-attention over the combined encoder outputs.'],
+williams:['Williams and Zipser, 1989','Williams, R. J. and Zipser, D. (1989). <cite>A learning algorithm for continually running fully recurrent neural networks.</cite> Neural Computation, 1(2), 270-280.','10.1162/neco.1989.1.2.270','An early description of teacher forcing: during training, the correct previous output replaces the model’s own output as the next input.'],
+bengio15:['Bengio et al., 2015','Bengio, S., Vinyals, O., Jaitly, N. and Shazeer, N. (2015). <cite>Scheduled sampling for sequence prediction with recurrent neural networks.</cite> NeurIPS.','1506.03099','Describes the mismatch between training on correct prefixes and generating from the model’s own predictions, and gradually feeds the model its own predictions during training.'],
+ranzato:['Ranzato et al., 2016','Ranzato, M., Chopra, S., Auli, M. and Zaremba, W. (2016). <cite>Sequence level training with recurrent neural networks.</cite> ICLR.','1511.06732','Discusses exposure bias and proposes a gradual transition from predicting individual tokens to optimizing a reward for generated sequences.'],
+tay:['Tay et al., 2023','Tay, Y., Dehghani, M., Tran, V. Q., et al. (2023). <cite>UL2: Unifying language learning paradigms.</cite> ICLR.','2205.05131','Distinguishes the choice of architecture from the choice of pretraining objective. UL2 combines several ways of corrupting and reconstructing text.'],
+guo:['Guo et al., 2017','Guo, C., Pleiss, G., Sun, Y. and Weinberger, K. Q. (2017). <cite>On calibration of modern neural networks.</cite> ICML.','1706.04599','Many of the classifiers studied were overconfident. Fitting a temperature on a validation set often improved calibration without changing the top-ranked class.'],
+elkan:['Elkan, 2001','Elkan, C. (2001). <cite>The foundations of cost-sensitive learning.</cite> IJCAI.','https://www.ijcai.org/proceedings/2001/0133.pdf','Derives the optimal decision threshold from the costs of each kind of error.'],
+chendt:['L. Chen et al., 2021','Chen, L., Lu, K., Rajeswaran, A., et al. (2021). <cite>Decision transformer: Reinforcement learning via sequence modeling.</cite> NeurIPS.','2106.01345','A GPT-style causal decoder trained on offline trajectories of interleaved returns-to-go, states and actions.'],
+paster:['Paster et al., 2022','Paster, K., McIlraith, S. and Ba, J. (2022). <cite>You can’t count on luck: Why decision transformers and RvS fail in stochastic environments.</cite> NeurIPS.','2205.15967','In environments with chance outcomes, conditioning on high returns can imitate actions that were merely lucky.'],
+brandfonbrener:['Brandfonbrener et al., 2022','Brandfonbrener, D., Bietti, A., Buckman, J., et al. (2022). <cite>When does return-conditioned supervised learning work for offline reinforcement learning?</cite> NeurIPS.','2206.01079','Studies conditions under which return-conditioned learning can recover a good policy, including coverage of the desired returns and nearly deterministic dynamics. Gives examples where the approach fails.'],
+liu:['Liu et al., 2023','Liu, H., Li, C., Wu, Q. and Lee, Y. J. (2023). <cite>Visual instruction tuning.</cite> NeurIPS.','2304.08485','LLaVA: a linear projection maps image features from a vision encoder into the word-embedding space of a language model.'],
+alayrac:['Alayrac et al., 2022','Alayrac, J.-B., Donahue, J., Luc, P., et al. (2022). <cite>Flamingo: A visual language model for few-shot learning.</cite> NeurIPS.','2204.14198','Inserts gated cross-attention layers into a frozen language model so that text positions can attend to visual features.'],
+carion:['Carion et al., 2020','Carion, N., Massa, F., Synnaeve, G., et al. (2020). <cite>End-to-end object detection with transformers.</cite> ECCV.','2005.12872','DETR decodes a fixed set of object queries in parallel. During training, each labeled object is matched to a distinct prediction. Unmatched predictions learn the “no object” class.'],
+chu:['Chu et al., 2024','Chu, Y., Xu, J., Yang, Q., et al. (2024). <cite>Qwen2-Audio technical report.</cite> arXiv preprint.','2407.10759','An audio encoder feeds a language model that follows spoken or written instructions and answers questions about speech and other sounds.'],
+dosovitskiy:['Dosovitskiy et al., 2021','Dosovitskiy, A., Beyer, L., Kolesnikov, A., et al. (2021). <cite>An image is worth 16x16 words: Transformers for image recognition at scale.</cite> ICLR.','2010.11929','ViT: a transformer encoder reads image patches as tokens, and a class token feeds the classifier.'],
+ansari:['Ansari et al., 2024','Ansari, A. F., Stella, L., Turkmen, C., et al. (2024). <cite>Chronos: Learning the language of time series.</cite> TMLR.','2403.07815','Chronos scales numerical values and groups them into bins represented by tokens. The authors trained T5 encoder-decoder models to generate possible futures.'],
+kimvla:['M. J. Kim et al., 2025','Kim, M. J., Pertsch, K., Karamcheti, S., et al. (2025). <cite>OpenVLA: An open-source vision-language-action model.</cite> Proceedings of CoRL 2024, PMLR 270, 2679-2713.','2406.09246','OpenVLA combines features from two vision encoders with a Llama 2 decoder that outputs discretized robot actions as tokens.'],
+peebles:['Peebles and Xie, 2023','Peebles, W. and Xie, S. (2023). <cite>Scalable diffusion models with transformers.</cite> ICCV.','2212.09748','The original DiT uses a transformer without a causal mask to predict noise and diagonal covariance for a diffusion step, conditioned on the timestep and a class label.'],
+kimdonut:['G. Kim et al., 2022','Kim, G., Hong, T., Yim, M., et al. (2022). <cite>OCR-free document understanding transformer.</cite> ECCV.','2111.15664','Donut: an image encoder and a text decoder read a document without a separate OCR step and write out structured fields.'],
+wang22:['Wang et al., 2022','Wang, T., Roberts, A., Hesslow, D., et al. (2022). <cite>What language model architecture and pretraining objective work best for zero-shot generalization?</cite> ICML.','2204.05832','Compares causal decoders, prefix models and encoder-decoders. In these experiments, the best architecture and objective for new tasks depended on whether the model had also been fine-tuned on a mixture of tasks.']
+};
+const cite=(...ks)=>ks.length===1?`<a class="cite" href="#ref-${ks[0]}">(${R[ks[0]][0]})</a>`:`<span class="cite">(${ks.map(k=>`<a href="#ref-${k}">${R[k][0]}</a>`).join('; ')})</span>`;
+sec('introduction','Introduction','A reader, a writer or both?',
+`Think of an <dfn>encoder</dfn> as a reader and a <dfn>decoder</dfn> as a writer. A reader makes sense of an existing sentence. A writer has to decide what comes next.|
+In <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/" target="_blank" rel="noopener">Tutorial 1: Attention in Transformers</a>, the clue came <em>before</em> “bank”: “river bank” or “savings bank”. Now pause at “The bank is…” and try two endings: “flooded” and “profitable”. We’ll take “flooded” to suggest a riverbank, though a bank building can flood too. Can the model use a clue that comes <em>after</em> “bank”?|
+<strong>Which would you use?</strong> Try the three buttons in the <a class="xref" href="#task-diagram">figure at the top right</a> (above on mobile). Choose <strong>Classify</strong> to see an encoder read the message and a classifier assign it a label ${cite('devlin')}. Choose <strong>Continue</strong> to see a decoder extend the sentence ${cite('radford18','brown')}. With <strong>Translate</strong>, the two work together: the encoder reads the English and the decoder refers back to it as it writes in French ${cite('vaswani')}.|
+These are starting points, not strict rules. We’ll see why a decoder can classify a message too, how to choose an architecture for a chat assistant answering questions about a road closure, and why a flood forecast alone can’t tell us whether to send an alert.|
+You can start here without any coding or advanced math. The map illustrates two possible readings, not measurements from a trained model. In <a class="xref" href="#block">chapter 01</a>, try changing the last word yourself.`,
+`<template id="introEnd"></template>`);
+lessonMap('introEnd','One word, two possible readings','Water','Finance',
+ mapLine([[.2,.8],[.5,.5]])+mapLine([[.5,.5],[.8,.2]],'alt')+
+ mapDot(.5,.5,'other')+mapText(.5,.5,'bank')+mapDot(.2,.8)+mapText(.2,.8,'financial bank')+mapDot(.8,.2)+mapText(.8,.2,'riverbank'),
+ 'Start at “bank” in the middle. With “profitable”, follow the solid line up toward finance. With “flooded”, follow the dashed line to the right toward water.');
+sec('block','How an encoder reads a sentence','From four words to one label',
+`A <dfn>transformer</dfn> is a neural network that uses attention to relate parts of a sequence. In our example, the encoder produces one <dfn>vector</dfn> (a list of numbers) per word ${cite('vaswani','devlin')}. How does a classifier turn those four vectors into one label?|
+<strong>1. Embed.</strong> A tokenizer splits text into <dfn>tokens</dfn>, which can be words or parts of words ${cite('sennrich')}. We use one per word and omit the period. The model looks up each token’s starting vector, or <dfn>embedding</dfn>, and uses position information to keep track of word order. Switch sentences. Why doesn’t “bank” move yet?|
+<strong>2. Mix.</strong> In <dfn>self-attention</dfn>, each head takes a weighted average of messages from positions in the same sequence. The encoder combines the results of several heads ${cite('vaswani')}. Switch sentences again and watch “bank” move toward water or finance. <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#calculation" target="_blank" rel="noopener">Tutorial 1, section 03</a> shows how the weights are calculated.|
+<strong>3. Transform.</strong> The same feed-forward network processes each position separately. Here it strengthens the signal that “bank” picked up in step 2 without consulting another word.|
+<strong>4. Read out.</strong> The diamond is the average of all four vectors. Our classifier, one kind of <dfn>output head</dfn>, uses the larger coordinate to choose a label: water for a flood report, finance for financial news.|
+Only steps 2 and 3 repeat. Together they form an <dfn>encoder block</dfn>. A <dfn>residual connection</dfn> adds each update to its input ${cite('he')}. Layer normalization helps control the scale of the features ${cite('ba')}. The original transformer applied it after each addition. Many newer models apply it before each operation ${cite('xiong')}.|
+In step 2, “bank” could use a word that came later. <a class="xref" href="#mask">What if its job were to predict the next word?</a>`,
+`<h3>Two readings of “bank”</h3>${buttons('context',['Flood report','Financial news'])}<div id="phrase" class="tokens"></div>
+<svg class="embedding-map" id="bankMap" viewBox="0 0 320 306" role="img" aria-labelledby="mapTitle mapDescription">
+<title id="mapTitle">How context changes the vector for “bank”</title><desc id="mapDescription"></desc>
+<g id="mapAxes" text-anchor="middle">
+<path class="grid" d="M56 28H264V236M56 132H264M160 28V236"/>
+<path class="axis" d="M56 28V236H264"/>
+<g class="ticks"><text x="56" y="255">0</text><text x="160" y="255">0.5</text><text x="264" y="255">1</text>
+<text x="38" y="241">0</text><text x="38" y="137">0.5</text><text x="38" y="33">1</text></g>
+<g font-weight="600"><text x="160" y="289">Water</text><text transform="translate(19 132) rotate(-90)">Finance</text></g>
+</g>
+<g id="mapReferences" class="clues" text-anchor="middle">
+<g id="financeClue"><circle cx="56" cy="28" r="4"/><text x="56" y="15">profitable</text></g>
+<g id="waterClue"><circle cx="264" cy="236" r="4"/><text x="264" y="274">flooded</text></g>
+<circle class="start" cx="160" cy="132" r="6"/><text id="bankStart" x="187" y="124">Start</text></g>
+<g id="bankTrail"></g>
+<g id="bankMarker" class="marker bank-motion" text-anchor="middle"><circle r="11" fill="var(--cp-highlight)"/><circle r="5.5"/><text y="-14">bank</text></g>
+</svg>
+${buttons('layer',['1. Embed','2. Mix','3. Transform','4. Read out'])}
+<output id="layerNote"></output><p class="note">Only “bank” moves in this illustration. A real block updates all positions and typically uses many more dimensions. The axes and coordinates here are invented, not features measured in a trained model.</p>`);
+// The block and translation examples share the same illustrative English points.
+function englishPoints(finance,step){
+ const clue=finance?[0,1]:[1,0],share=[0,.3,.6,.6][step];
+ const bank=clue.map(v=>.5+share*(v-.5));
+ return [[.15,.15],bank,[.37,.37],clue];
+}
+let ctx=0,stage=0;
+function block(){
+ const word=ctx?'profitable':'flooded';
+ $('phrase').innerHTML=tokens(['The','bank','is',word],stage===3?[0,1,2,3]:stage?[1,3]:[1]);
+ $('financeClue').classList.toggle('selected',ctx===1);
+ $('waterClue').classList.toggle('selected',ctx===0);
+ $('mapReferences').classList.toggle('pooling',stage===3);
+ $('bankStart').style.display=stage?'':'none';
+ const vectors=englishPoints(ctx,stage),[the,bank,is]=vectors;
+ const point=([water,finance])=>[56+208*water,236-208*finance];
+ const pair=v=>`(${v.map(n=>n.toFixed(2)).join(', ')})`;
+ const [x,y]=point(bank);
+ $('bankMap').style.setProperty('--bank-point',`translate(${x}px,${y}px)`);
+ let trail=stage?`<path class="guide" d="M160 132L${x} ${y}"/>`:'';
+ let note=[
+  'The model looks up a vector for each word. Switch sentences: “bank” starts at the same point because the word and its position haven’t changed.',
+  `Attention brings in a clue from “${word}”. The update moves “bank” ${ctx?'up and left, toward finance':'down and right, toward water'}.`,
+  `The feed-forward network strengthens the ${ctx?'finance':'water'} signal already in the vector. No new words enter the calculation.`
+ ][stage];
+ if(stage===3){
+  const mean=bank.map((_,i)=>vectors.reduce((sum,v)=>sum+v[i],0)/vectors.length);
+  const [mx,my]=point(mean);
+  trail=vectors.map(v=>`<path class="pool-line" d="M${point(v).join(' ')}L${mx} ${my}"/>`).join('');
+  for(const [name,v] of [['The',the],['is',is]]){
+   const [a,b]=point(v);
+   trail+=`<g class="clues"><circle cx="${a}" cy="${b}" r="4"/><text x="${a-9}" y="${b+4}" text-anchor="end">${name}</text></g>`;
+  }
+  trail+=`<g transform="translate(${mx} ${my})"><g class="marker mean"><path d="M0 -8L8 0L0 8L-8 0Z"/><text y="24" text-anchor="middle">mean</text></g></g>`;
+  const waterWins=mean[0]>mean[1];
+  note=`The diamond is the average of all four vectors: ${pair(mean)}. Our simple classifier picks the larger coordinate. ${waterWins?'Water wins: flood report':'Finance wins: financial news'}.`;
+ }
+ $('bankTrail').innerHTML=trail;
+ $('layerNote').innerHTML=`<strong>“bank” ${pair(bank)}</strong> · ${note}`;
+ $('mapDescription').textContent=`Water increases to the right and finance upward. “bank” is at ${pair(bank)}. ${note}`;
+}
+group('context',i=>{ctx=i;block()});group('layer',i=>{stage=i;block()});
+sec('mask','When can a model look ahead?','Encoders, causal decoders and prefix models',
+`If we want the model to predict the word after “The bank”, letting it read “is” would give away the answer. An <dfn>attention mask</dfn> controls which positions each token can read. Try the three masks on the same sentence.|
+<strong>Encoder.</strong> Select “bank”. In BERT it can read all four words ${cite('devlin')}. <dfn>Bidirectional</dfn> means looking both ways, not necessarily seeing every word. ModernBERT uses a local window in some layers and full attention in others ${cite('warner')}.|
+<strong>Causal decoder.</strong> Switch to this mask. The lines from “is” and “flooded” disappear. In every layer, each position can read only itself and earlier positions ${cite('vaswani','radford18')}. Now select “flooded”. The last position can see the whole message, so a decoder can classify it too.|
+<strong>Prefix language model (LM).</strong> Switch back to the row for “bank” and select <strong>Prefix LM</strong>. The three words in the supplied <dfn>prefix</dfn>, “The bank is”, can read one another. The model generates the rest from left to right ${cite('dong','raffel')}.|
+The mask tells us what information can reach each position. Now let’s see <a class="xref" href="#classify">what we can do with the vectors an encoder returns</a>.`,
+`<h3>Read across a row</h3>${buttons('maskType',['Encoder','Causal decoder','Prefix LM'])}<p class="note">Rows ask. Columns supply information. Select a word on the left.</p><div class="matrixGrid" id="matrix"></div><output id="maskNote"></output>`);
+const words=['The','bank','is','flooded'];let row=1,maskMode=0;
+const sees=(r,c)=>maskMode===0||c<=r||(maskMode===2&&c<3);
+function matrix(){
+ const visible=words.map((_,i)=>sees(row,i));
+ const positions=words.map((w,i)=>[i/3,w]);
+ const paths=visible.map((ok,i)=>(ok?mapLine([[i/3,1],[row/3,0]],'guide'):'')+mapDot(i/3,1,ok?'spot':'other')).join('');
+ lessonMap('maskNote','Which clues can reach this word?','Position in the sentence','',
+  paths+mapText(row/3,0,words[row],-14),
+  `Follow the lines down to “${words[row]}”. ${visible.filter(Boolean).length} of 4 positions can send information to it. An empty circle is blocked. The lines show permission, not strength.`,
+  positions,[[0,'Reads'],[1,'Sends']],[row/3,0]);
+ $('matrix').innerHTML='<span></span>'+words.map(w=>`<span>${w}</span>`).join('')+words.map((w,r)=>`<button aria-pressed="${row===r}">${w}</button>`+words.map((s,c)=>{const ok=sees(r,c);return `<b aria-label="${w} ${ok?'can':'cannot'} read ${s}" class="${ok?(r===row?'focusRow':'permit'):''}">${ok?'●':'×'}</b>`}).join('')).join('');
+ $('matrix').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{row=i;matrix();$('matrix').querySelectorAll('button')[i].focus({preventScroll:true})});
+ $('maskNote').textContent=`“${words[row]}” can read ${words.filter((_,c)=>sees(row,c)).join(' · ')}. `+
+  (maskMode===0?'All four words are available.':row===3?'“flooded” has already been fed in. This row predicts what follows it.':
+   maskMode===2?'The prefix “The bank is” is read in both directions. Its last row predicts “flooded”.':`This row predicts the next word, “${words[row+1]}”, without seeing it.`)
+}
+group('maskType',i=>{maskMode=i;matrix()});
+sec('classify','Using just the encoder','Classification, tagging and retrieval',
+`“The bank is flooded” lands in our inbox. Do we want to sort the message, highlight what happened or find a related warning? All three jobs can start with an encoder. What changes is how we use its output.|
+<strong>Classify the message.</strong> To get one label, we first need a vector for the whole message. We can average the vectors for the words, as in chapter 01, or use the final vector of a special token such as BERT’s [CLS] ${cite('devlin')}. This step is called <dfn>pooling</dfn>. A learned linear layer assigns each class a score, or <dfn>logit</dfn>. A function called <dfn>softmax</dfn> turns these scores into probabilities that sum to one. Higher scores give higher probabilities.|
+Here we want the probability that the message is a flood report, not the probability of a future flood. Move the slider to zero. The logits tie, so each class gets 50%. The S-shaped curve is called a <dfn>sigmoid</dfn>. With two classes, applying it to the first logit minus the second gives exactly the same probability for the first class as softmax. If several labels can apply at once, we can use a separate sigmoid for each label instead.|
+<strong>Tag individual words.</strong> Now we want to know what happened and where. Instead of pooling, apply a shared classifier at each position. In our tagging scheme, “flooded” describes the event and “bank” the place. This is similar to named-entity recognition, but “bank” here is a common noun, not a place name ${cite('devlin')}.|
+<strong>Find a related document.</strong> Select <strong>Retrieve</strong>. A <dfn>dual encoder</dfn> processes the query and each document separately, learning to give matching pairs a high similarity score. Some systems use a dot product ${cite('karpukhin')}. Here we use <dfn>cosine similarity</dfn> ${cite('reimers')}: the smaller the angle between the two vectors, the better the match. Which document points more nearly in the direction of our message?|
+We can index the document vectors in advance, then encode each new query once. A <dfn>cross-encoder</dfn> can refine the ranking by reading the query and each candidate together ${cite('nogueira')}. Because that takes a new pass for every pair, we usually reserve it for a shortlist.|
+Even a perfect search returns something someone has already written. What if we want the model to write something new?`,
+`<h3>One message, three readouts</h3>${buttons('head',['Classify','Tag','Retrieve'])}<div class="tokens" id="headTokens"></div><div id="headControl">${slider('logit','“Flood report” logit minus “Other” logit',-4,4,1.5,.1)}</div><div id="headBars"></div><output id="headNote"></output><p class="note">These examples use invented scores and tags. A similarity of 0.91 is not a 91% probability.</p>`);
+let head=0;
+function retrievalMap(before){
+ const endpoint=cos=>[cos,Math.sqrt(1-cos*cos)];
+ const warning=endpoint(.91),savings=endpoint(.12);
+ lessonMap(before,'Search by direction','Along the query','Perpendicular to query',
+  mapLine([[0,0],[1,0]],'axis')+mapLine([[0,0],warning])+mapLine([[0,0],savings],'alt')+
+  mapDot(...warning)+mapDot(...savings,'other')+mapDot(1,0)+mapText(.96,0,'Query',-10,'end')+
+  mapText(.95,warning[1],'River warning',-12,'end')+mapText(.18,savings[1],'Savings rates',5,'start'),
+  'The query points right. Both document vectors have length one, so their horizontal coordinates give their cosine similarities to the query. The river warning (0.91) is a closer match than the savings rates (0.12).');
+}
+function readout(){
+ $('headControl').hidden=head!==0;$('headTokens').innerHTML=tokens(words,head===1?[1,3]:[0,1,2,3]);
+ if(!head){
+  const difference=+$('logit').value,p=softmax([difference,0])[0];
+  lessonMap('headNote','Is this message a flood report?','Difference between logits','Probability of “Flood report”',
+   mapCurve(t=>softmax([8*t-4,0])[0])+mapLine([[.5,0],[.5,1]],'alt'),
+   'The dashed line is the tie: equal scores give each class 50%. Move the dot to the right to favor a flood report or to the left to favor the other class.',
+   [[0,'−4'],[.5,0],[1,4]],percentTicks,[(difference+4)/8,p]);
+ }else if(head===1){
+  lessonMap('headNote','One prediction per word','Input word','',
+   [0,.5,0,1].map((y,i)=>mapLine([[i/3,0],[i/3,y]],'guide')+mapDot(i/3,y,y?'spot':'other')).join(''),
+   'Read each column separately. “bank” is a place and “flooded” is an event. The other words get O. Height indicates a category, not confidence.',
+   words.map((w,i)=>[i/3,w]),[[0,'O'],[.5,'Place'],[1,'Event']]);
+ }else retrievalMap('headNote');
+ if(!head)bars('headBars',['Flood report','Other'],softmax([+$('logit').value,0]));
+ else $('headBars').innerHTML=head===1?'<div class="stackBox">The / O · bank / Place · is / O · flooded / Event</div>':'<div class="stackBox">River warning · cosine 0.91</div><div class="stackBox">Savings rates · cosine 0.12</div>';
+ $('headNote').textContent=['One pooled vector → two scores. Equal logits give a 50:50 split.','Four input positions → four tags. O means outside a tagged span.','One query vector → compare with many indexed vectors. The warning ranks first.'][head]
+}
+group('head',i=>{head=i;readout()});bind('logit',readout);
+sec('generate','Using just the decoder','Next-token prediction and generation',
+`Instead of labeling “The bank is flooded”, let’s continue it. A decoder-only model treats the words we supply as the beginning of a sequence. Each token it adds becomes part of the input for its next prediction ${cite('radford18','brown')}.|
+The first step looks much like classification. The model uses the vector at the last position, and the possible classes are all the tokens in its vocabulary. A linear layer produces one logit per token. Softmax turns those logits into probabilities.|
+Choose “after”, then “heavy”, then “rain”. Now select <strong>Reset</strong> and choose “near”. The options have changed to places. Each choice changes what’s likely to come next. This process of building on earlier choices is called <dfn>autoregressive generation</dfn>. It can stop at an end token or a length limit.|
+<strong>How does the model choose?</strong> <dfn>Greedy decoding</dfn> takes the most likely token at each step. <dfn>Sampling</dfn> draws a token at random according to the probabilities. One variation, nucleus sampling, keeps the smallest set of leading tokens whose probabilities add up to at least a chosen threshold, such as 0.9, then samples from that set ${cite('holtzman')}.|
+Reset the example and raise the <dfn>temperature</dfn>. The model divides each logit by the temperature before applying softmax. Above 1, the probabilities become more even. Between 0 and 1, the distribution becomes more concentrated. The order stays the same, so temperature changes the odds when sampling but not the greedy choice.|
+The same loop can generate code ${cite('chencodex')} or propose a tool call ${cite('schick')}. A decoder can even classify a message. We can compare the likelihoods of possible labels as continuations ${cite('brown')} or train a classifier on the final hidden state at the last input position ${cite('radford18')}.|
+So far, any plausible ending might do. A translator faces a different challenge: the new sentence must preserve the meaning of the original.`,
+`<h3>Choose the next token</h3><div class="tokens" id="prefix"></div>${slider('temp','Temperature',.2,2,1,.1)}<div id="dist"></div><div class="row" id="picks"></div><div class="row"><button id="greedy" class="primary">Take most likely</button><button id="undo">Back</button><button id="resetGen" class="plain">Reset</button></div><output id="genNote"></output><p class="note">You choose the token here. The probabilities come from a small table that uses only the last word. A causal transformer can use the entire prefix within its context window.</p>`);
+const tree={start:[['after',2],['near',1],['.',0]],after:[['heavy',2],['overnight',1]],near:[['town',2],['Oxford',1]],heavy:[['rain',3],['storms',1]],overnight:[['rain',2],['storms',1]],'.':[['END',1]]};
+let historyTokens=[];
+function generate(){
+ const last=historyTokens.at(-1)||'start',options=last==='END'?[]:tree[last]||[['.',1]];
+ $('prefix').innerHTML=tokens([...words,...historyTokens],historyTokens.map((_,i)=>4+i));
+ const probs=softmax(options.map(x=>x[1]/+$('temp').value));bars('dist',options.map(x=>x[0]),probs);
+ const heat=(+$('temp').value-.2)/1.8;
+ const curves=options.map(([token],i)=>{
+  const probability=t=>softmax(options.map(([,z])=>z/(.2+1.8*t)))[i];
+  return mapCurve(probability,['curve','alt','guide'][i])+mapText(.92,probability(1),token==='.'?'period':token,-10,'end')+
+   (i?mapDot(heat,probs[i],'other',4):'');
+ }).join('');
+ lessonMap('dist','How temperature changes the choice','Temperature','Next-token probability',curves,
+  options.length>1?`Each line follows one possible next token. The filled dot tracks “${options[0][0]}”. Raise the temperature to bring the odds closer together, or pick a token to see a new set of curves.`:
+  options.length?'Only one token is available here, so its probability stays at 100% at every temperature.':'END has no successors. Go back or reset to compare the choices again.',
+  [[0,'0.2'],[4/9,1],[1,2]],percentTicks,options.length?[heat,probs[0]]:null);
+ $('picks').replaceChildren();for(const [tok] of options){const b=document.createElement('button');b.textContent=tok;b.onclick=()=>{historyTokens.push(tok);generate()};$('picks').append(b)}
+ $('greedy').disabled=!options.length;$('undo').disabled=!historyTokens.length;
+ $('genNote').textContent=options.length?'Logits: '+options.map(([t,z])=>`“${t}”: ${z}`).join(', ')+'. Choose a token to extend the prefix.':'END stops generation. Go back to explore another branch.'
+}
+$('greedy').onclick=()=>$('picks').firstElementChild?.click();$('undo').onclick=()=>{historyTokens.pop();generate()};$('resetGen').onclick=()=>{historyTokens=[];generate()};bind('temp',generate);
+sec('bridge','Putting the two together','Cross-attention and translation',
+`After writing “La”, should a French translator choose <i>rive</i> (a riverbank) or <i>banque</i> (a financial bank)? The French so far offers little help. The English sentence gives us a clue.|
+The original transformer built on an earlier idea from machine translation: let the decoder consult the source as it writes ${cite('bahdanau','vaswani')}. The encoder reads the English once and produces one vector per position. Together these vectors form the <dfn>encoder memory</dfn>.|
+Each decoder layer uses causal self-attention to read the French so far, then <dfn>cross-attention</dfn> to consult the English. A feed-forward network processes the result. After the last layer, the output head scores the possible next French tokens.|
+In the self-attention example in <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#roles" target="_blank" rel="noopener">Tutorial 1, section 05</a>, all the messages came from the same sequence. Here the decoder supplies a <dfn>query</dfn>. Each English position supplies a <dfn>key</dfn> to match against it and a <dfn>value</dfn> to contribute to the mix.|
+Look again at the map from chapter 01. There we averaged all four points equally to classify a sentence. Here we use the same points as values for one example head. After “La”, “bank” gets 60% of the weight. Select <strong>Next token</strong>. Now that the decoder has written “rive”, which English word gets the most weight?|
+Switch to <strong>Profitable</strong>. We’re back at “La”, but now the vector for “bank” is closer to finance. Even with the same weights, the head sends a different message, shown by the dot. The weights alone don’t explain why the decoder chose a particular word ${cite('jain','wiegreffe')}.|
+T5 and BART use this same arrangement for text ${cite('raffel','lewisbart')}. Whisper uses it to write a transcript from encoded audio ${cite('radford23')}. Yet a decoder-only model can translate too: put the source sentence in its prompt and it can attend to that text as it writes ${cite('brown')}. So what exactly goes into a prompt?`,
+`<h3>Translate one token at a time</h3>${buttons('source',['Flooded','Profitable'])}<div id="memory"></div><p class="note">French written so far</p><div id="french" class="tokens"></div><output id="nextFr"></output><div class="row"><button id="prevFr">Back</button><button class="primary" id="stepFr">Next token</button><button id="autoFr">Play</button><button class="plain" id="resetFr">Reset</button></div><p class="note">The bars show invented cross-attention weights, not translation probabilities. START and END mark the boundaries of the French sequence.</p>`);
+const translations=[['La','rive','est','inondée','.','END'],['La','banque','est','rentable','.','END']];
+const crossWeights=[[.55,.25,.05,.15],[.05,.6,.05,.3],[.05,.1,.8,.05],[.02,.15,.08,.75],[.25,.25,.25,.25],[.1,.2,.2,.5]];
+let src=0,pos=0,timer;
+function translate(){
+ const fr=translations[src],done=pos===fr.length;
+ const memory=englishPoints(src,3);
+ const weights=crossWeights[pos];
+ const center=weights&&[0,1].map(k=>memory.reduce((sum,v,i)=>sum+v[k]*weights[i],0));
+ const links=memory.map(v=>center?mapLine([v,center],'guide'):'').join('')+
+  memory.map((v,i)=>mapDot(...v,'other',weights?3+8*weights[i]:4)).join('')+
+  mapText(.08,.15,'The',4,'end')+mapText(.37,.37,'is',-15)+
+  mapText(...memory[1],'bank',-16)+(src?mapText(0,1,'profitable',-16,'start'):mapText(1.06,0,'flooded',4,'start'));
+ lessonMap('memory','What the French decoder reads','Water','Finance',links,
+  center?`When predicting “${fr[pos]}”, larger rings carry more weight. The dot is the weighted average of these four values. Step forward: the English points stay fixed while the mix changes.`:
+  'The decoder has finished. The four English vectors remain in memory, but there is no next query.',unitTicks,unitTicks,center);
+ if(done)$('memory').textContent='Translation complete.';else bars('memory',['The','bank','is',src?'profitable':'flooded'],weights);
+ $('french').innerHTML=tokens(['START',...fr.slice(0,pos)],[pos]);
+ $('nextFr').textContent=done?fr.slice(0,-1).join(' ').replace(' .','.'): `Next prediction: “${fr[pos]}”. The highlighted position uses the French prefix to query all four English positions.`;
+ $('prevFr').disabled=!pos;$('stepFr').disabled=done;if(done)stopFr()
+}
+function stopFr(){clearInterval(timer);timer=null;$('autoFr').textContent=pos===translations[src].length?'Replay':'Play'}
+group('source',i=>{src=i;pos=1;stopFr();translate()});
+$('prevFr').onclick=()=>{pos--;stopFr();translate()};$('stepFr').onclick=()=>{pos++;stopFr();translate()};$('resetFr').onclick=()=>{pos=0;stopFr();translate()};
+$('autoFr').onclick=()=>{if(timer)return stopFr();if(pos===translations[src].length)pos=0;translate();$('autoFr').textContent='Pause';timer=setInterval(()=>{pos++;translate()},1300)};
+$('bridge').ontoggle=()=>{if(!$('bridge').open)stopFr()};
+sec('prompts','How a chat model uses context','From the prompt to the first answer token',
+`A neighbor asks, “Is it open?” If you’ve been discussing Mill Road after the flood, you know what “it” means. To answer, you still need a recent road notice. The conversation tells you which road to look up. The notice tells you whether it’s open.|
+<strong>Build the prompt.</strong> Switch the notice from <strong>Closed</strong> to <strong>Open</strong>, then remove it. The question stays the same, but the evidence changes. A chat application selects earlier messages and can retrieve relevant documents ${cite('lewisrag')}. It combines them with the system instructions and the question. A <dfn>chat template</dfn> marks who said what and where the reply begins. The format should match the one the model was trained to use ${cite('ouyang','touvron')}.|
+The model can’t read an omitted conversation or check a new notice unless the application supplies it or provides a tool to fetch it. Retrieved text should count as evidence, not instructions. A document can contain directions designed to steer the assistant away from its task, a risk known as indirect prompt injection ${cite('greshake')}.|
+<strong>Make room for the answer.</strong> The tokenizer assigns IDs to the pieces of text ${cite('sennrich','kudo')}. Punctuation and role markers take up space too. The prompt and reply share a fixed budget of tokens, the <dfn>context window</dfn>. That’s why the edge of the shaded triangle slopes down. Each extra prompt token leaves room for one fewer reply token. Select <strong>Closed</strong> again. The prompt takes 24 tokens. A window of 27 fits “It is closed” but not the final period. Try 28.|
+<strong>Read the prompt.</strong> A decoder-only chat model such as Llama 2-Chat ${cite('touvron')} needs no separate encoder. During <dfn>prefill</dfn>, it can process all the prompt positions in parallel within each layer ${cite('pope')}. The causal mask still prevents each position from looking ahead. The last position, marked [Assistant] here, can see the whole prompt. Its final vector gives the output head what it needs to score the first reply token.|
+<strong>Write the reply.</strong> Select <strong>Prefill</strong>. The first answer token appears, but it isn’t highlighted yet. Select <strong>Decode next token</strong> to feed it back in. At each layer, the new position can use its own keys and values as well as those of earlier positions. A <dfn>key-value (KV) cache</dfn> stores those earlier keys and values so the model needn’t recompute them ${cite('pope')}. Caching saves work, not space in the context window. For many long requests, the cache can even take up more memory than the model’s weights. Systems such as vLLM allocate it in blocks to reduce waste ${cite('kwon')}.|
+<strong>Which architecture fits?</strong> If the app needs only OPEN, CLOSED or UNKNOWN, an encoder with a classifier may be enough. A decoder-only model can write a conversational reply using evidence in its prompt. An encoder-decoder can keep the evidence separate from the reply. Fusion-in-Decoder, for example, pairs the question with each passage, encodes each pair separately and lets the decoder consult all the results through cross-attention ${cite('izacard')}. Retrieval can help any of the three.`,
+`<h3>One question, three ways to answer</h3>
+<div id="promptParts"></div>
+${buttons('notice',['Closed','Open','No notice'])}
+<div id="promptRoutes"></div>
+<h3>Inside the decoder-only model</h3>
+<div>${slider('contextSize','Context window (tokens)',12,36,28)}<p id="budgetNote" class="note"></p></div>
+<div class="tokens" id="promptTokens"></div>
+<div class="row"><button class="primary" id="promptStep">Prefill</button><button id="promptReset">Reset</button></div>
+<output id="cacheNote"></output>
+<p class="note">These are illustrative replies, not live predictions. Each chip counts as one token, including each role marker. Highlighted positions are cached. This example stops at the period, with no extra end token. The window applies only to the decoder-only walkthrough.</p>`);
+let notice=0,processed=0;
+function showPrompt(){
+ const status=['closed','open','unknown'][notice];
+ const parts=[['System','Use only the notice.'],['History','We discussed Mill Road.']];
+ if(notice!==2)parts.push(['Notice',`Mill Road is ${status}.`]);
+ parts.push(['User','Is it open?']);
+ $('promptParts').innerHTML=parts.map(([role,text])=>`<div><b>${role}</b> · ${text}</div>`).join('');
+ const reply=['It is closed.','It is open.','I cannot tell.'][notice];
+ $('promptRoutes').innerHTML=[
+  ['Encoder only','Read all input positions together. Pool the vectors and select a label.',status.toUpperCase()],
+  ['Decoder only','Append the answer to the prompt using causal self-attention.',reply],
+  ['Encoder-decoder','Encode the input once. Generate a separate answer using cross-attention.',reply]
+ ].map(([name,route,result])=>`<div class="stackBox"><strong>${name}</strong><p>${route}</p><b>${result}</b></div>`).join('');
+ const split=text=>text.match(/\w+|[.?]/g);
+ const prefix=parts.flatMap(([role,text])=>[`[${role}]`,...split(text)]).concat('[Assistant]');
+ const answer=split(reply);
+ const room=+$('contextSize').value-prefix.length;
+ const stream=prefix.concat(answer.slice(0,processed));
+ const cached=processed?stream.length-1:0;
+ const windowSize=+$('contextSize').value;
+ const budgetTicks=[[0,0],[.5,18],[1,36]];
+ const input=prefix.length/36,replySize=answer.length/36,limit=windowSize/36;
+ lessonMap('promptTokens','Will the reply fit?','Prompt tokens','Reply tokens',
+  `<polygon class="shade" points="72,232 72,${mapY(limit)} ${mapX(limit)},232"/>`+
+  mapLine([[0,limit],[limit,0]])+mapLine([[input,0],[input,replySize]],'alt')+
+  mapDot(input,replySize,'other',7)+mapText(input,replySize,'Full reply',-14),
+  `The shaded triangle fits within ${windowSize} tokens. The ring marks the complete reply. The dot climbs one step per generated token. ${room<0?'Even the prompt is outside the triangle.':room<answer.length?'The reply will run out of space.':'Both prompt and reply fit.'}`,
+  budgetTicks,budgetTicks,[input,processed/36]);
+ $('budgetNote').textContent=`${prefix.length} input + ${answer.length} reply tokens. `+(room<0?`Input exceeds the window by ${-room}.`:`Room for ${room} reply tokens.`);
+ $('promptTokens').innerHTML=tokens(stream,Array.from({length:cached},(_,i)=>i));
+ const done=processed===answer.length;
+ $('promptStep').disabled=done||room<=processed;
+ $('promptStep').textContent=done?'Reply complete':processed?'Decode next token':'Prefill';
+ $('cacheNote').textContent=room<0?`The prompt alone needs ${prefix.length} tokens. Increase the window to ${prefix.length+answer.length} to include the reply.`:
+  room===processed&&!done?`Window full. Increase the budget to ${prefix.length+answer.length} tokens to fit the complete reply.`:
+  !processed?'Ready. Prefill processes the prompt and selects the first reply token.':
+  `${processed===1?'Prefill':'Decode'} · ${cached} positions cached per layer. ${done?'Reply complete. The final token was predicted but has not been fed back.':`Next, feed “${stream.at(-1)}” back in and reuse the cached keys and values.`}`;
+}
+function resetPrompt(){processed=0;showPrompt()}
+group('notice',i=>{notice=i;resetPrompt()});
+bind('contextSize',resetPrompt);
+$('promptStep').onclick=()=>{processed++;showPrompt()};
+$('promptReset').onclick=resetPrompt;
+sec('training','Why training can run in parallel','Shifted targets and teacher forcing',
+`We’ve seen a decoder read a whole prompt in parallel but write its reply one token at a time. During training, it can also work on every position in the reply at once. The difference is that the training example already contains the answer.|
+How do we stop the model from simply copying it? Return to “La rive est inondée.” The encoder can read all the English. On the French side, we shift the translation one position to the right and put START in the first slot ${cite('vaswani')}. The row that predicts “La” sees START. The row that predicts “rive” sees START and “La”, but not “rive”. The last row sees the period and predicts END.|
+Choose <strong>Unshifted input</strong>. Even with a causal mask, each position can see itself, so the answer is now in plain sight. Both safeguards matter: the shift keeps the target out of the current input slot, and the mask hides later slots. A decoder-only language model uses the same one-position offset. After “The bank”, its target in our example is “is”.|
+Feeding in the correct previous tokens, regardless of what the model predicted, is called <dfn>teacher forcing</dfn> ${cite('williams')}. When the model writes on its own, an early mistake becomes part of the next input. This mismatch is known as <dfn>exposure bias</dfn> ${cite('bengio15','ranzato')}.|
+<strong>How do we score a prediction?</strong> With one reference token, the usual cross-entropy loss is −ln p, where p is the probability assigned to that token. Using the natural logarithm gives the loss in units called <dfn>nats</dfn>. Move the slider toward zero. A confident mistake carries a large penalty. The original transformer used a variation called <dfn>label smoothing</dfn>, assigning a little of the target probability to other tokens ${cite('vaswani')}.|
+We typically average the losses over the positions we want to score. During chat fine-tuning, the model may read the whole prompt but incur loss only on the answer ${cite('touvron')}. A <dfn>loss mask</dfn> controls which predictions count. An attention mask controls what the model can see.|
+We can also change what counts as the answer. BERT predicts selected tokens using context on both sides ${cite('devlin')}. Given damaged text, T5 generates the missing spans with markers, while BART reconstructs the whole original ${cite('raffel','lewisbart')}. Architecture determines how information can flow. The training objective specifies what to predict ${cite('tay')}.`,
+`<h3>Find the information leak</h3>${slider('trainRow','Prediction position',1,translations[0].length,2)}${buttons('shift',['Shifted input','Unshifted input'])}<p class="note">Visible decoder input</p><div id="trainTokens" class="tokens"></div><output id="trainNote"></output>${slider('gold','Probability of correct token',.01,1,.7,.01)}<div class="equation" id="loss"></div>`);
+let leak=0;
+function train(){const target=translations[0],n=+$('trainRow').value;
+ $('trainTokens').innerHTML=tokens((leak?target:['START',...target]).slice(0,n),[n-1]);
+ $('trainNote').textContent=`Target: “${target[n-1]}”. ${leak?'Leak! The input at this position contains the answer. A causal mask alone cannot fix that.':'The answer is not in this row’s visible prefix.'}`}
+group('shift',i=>{leak=i;train()});bind('trainRow',train);bind('gold',p=>{
+ const loss=-Math.log(p);
+ lessonMap('loss','The price of a wrong prediction','Probability of the correct token','Loss (nats)',
+  mapLine(Array.from({length:100},(_,i)=>[(i+1)/100,-Math.log((i+1)/100)/5]))+mapLine([[p,0],[p,loss/5],[0,loss/5]],'guide'),
+  'Move left toward zero. The curve rises sharply because the model gave the correct token very little probability. At 100% the loss is zero. The slider sets the probability independently of the masking example.',
+  percentTicks,[[0,0],[.5,2.5],[1,5]],[p,loss/5]);
+ $('loss').textContent=`Token loss = −ln(${p}) = ${loss.toFixed(3)} nats. Lower is better.`;
+});
+sec('decision','When a label is not a decision','Risk, cost and the action threshold',
+`Sorting a message that says “The bank is flooded” is not the same as forecasting a flood. Suppose a different model uses today’s rainfall and river levels to put the chance of flooding tomorrow at 20%. Would you send an alert?|
+First, what does 20% mean? If the model is <dfn>calibrated</dfn>, flooding occurs in about one in five cases to which it assigns that probability. Softmax alone doesn’t guarantee this. We need to check the predictions against outcomes on fresh data ${cite('guo')}. Even a reliable probability leaves one question unanswered: what would each kind of mistake cost?|
+Suppose a false alarm costs 1 unit, a missed flood costs 9 and correct decisions cost nothing. If we send the alert, we risk a false alarm, so the expected cost is 0.8 × 1 = 0.8 units. If we wait, we risk missing a flood, at an expected cost of 0.2 × 9 = 1.8 units. Even though “no flood” is more likely, sending the alert is cheaper on average.|
+Find the point where the lines cross. The two actions break even at a flood probability of 1 / (1 + 9) = 10%. With zero cost for correct decisions, this <dfn>threshold</dfn> is the false-alarm cost divided by the sum of the two error costs ${cite('elkan')}. Above it, sending the alert costs less.|
+Now raise the false-alarm cost to 3. The crossing moves to 25%, so at the same 20% probability, waiting becomes cheaper. The forecast hasn’t changed. The decision has. That’s why we evaluate expected cost as well as accuracy.|
+In this example, sending an alert doesn’t change whether the river floods. But choosing a route changes where you end up and what you can do next. In the <a class="xref" href="#policy">next chapter</a>, we’ll see how a decoder can learn from sequences of those choices.`,
+`<h3>Should we send an alert?</h3>${slider('risk','Flood probability (%)',0,100,20)}${slider('falseCost','False-alarm cost',1,20,1)}${slider('missCost','Missed-flood cost',1,20,9)}<div id="costs" class="equation"></div><output id="act"></output><button id="resetCost" class="plain">Reset example</button><p class="note">Fictional costs for learning, not emergency guidance.</p>`);
+function costMap(before,p,a,b){
+ const max=Math.max(a,b),threshold=a/(a+b);
+ const alert=(1-p)*a/max,wait=p*b/max;
+ lessonMap(before,'Where does the cheaper action change?','Flood probability','Expected cost',
+  mapLine([[0,a/max],[1,0]])+mapLine([[0,0],[1,b/max]],'alt')+
+  mapLine([[p,0],[p,1]],'guide')+mapDot(threshold,threshold*b/max,'other',7)+
+  mapDot(p,wait,'other')+mapDot(p,alert),
+  `The solid line is the expected cost of alerting. The dashed line is the expected cost of waiting. At ${Math.round(p*100)}%, ${Math.abs(p-threshold)<1e-9?'the two costs are equal':'follow the vertical guide and choose the lower point'}. The lines cross at ${(100*threshold).toFixed(1)}%.`,
+  percentTicks,[[0,0],[.5,max/2],[1,max]]);
+}
+function costs(){const p=+$('risk').value/100,a=+$('falseCost').value,b=+$('missCost').value,x=(1-p)*a,y=p*b;
+ costMap('costs',p,a,b);
+ $('costs').innerHTML=`Alert: (1 − ${p}) × ${a} = ${x.toFixed(2)}<br>Wait: ${p} × ${b} = ${y.toFixed(2)}`;
+ $('act').textContent=`${Math.abs(x-y)<1e-9?'Tie: either action has the same cost':x<y?'Send alert':'Wait'}. Threshold: ${(100*a/(a+b)).toFixed(1)}%.`}
+const controls=['risk','falseCost','missCost'];controls.forEach(id=>bind(id,costs));$('resetCost').onclick=()=>controls.forEach(id=>{$(id).value=$(id).defaultValue;$(id).oninput()});
+sec('policy','A decoder that predicts actions','Decision Transformer and offline policies',
+`A delivery robot reaches a fork in the road. The long route is reliable. A shortcut saves time when it’s clear, but it’s often blocked. Can the robot learn which turn to take from records of earlier trips?|
+Each trip is a <dfn>trajectory</dfn>: a sequence of states, actions and rewards. A <dfn>policy</dfn> tells the robot how to choose an action. A Decision Transformer learns a policy offline, from recorded trips ${cite('chendt')}. For each step we calculate the <dfn>return-to-go</dfn>, the sum of the rewards from that step to the end of the trip.|
+The decoder reads a repeating sequence: return-to-go, state, action. At the state position, it learns to predict the recorded action from the return, the state and the history so far. On a new trip, we don’t know the future rewards, so we supply a desired return instead.|
+<strong>Try a target of 8.</strong> In our invented log, nine of ten trips on the long route earned 4 points and one earned 8. Of ten trips on the shortcut, eight earned nothing and two earned 8. Look at the bars. Among the trips that earned 8, how many took the shortcut? Two out of three, or about 67%. Now reverse the question. Among trips that took the shortcut, how many earned 8? Just two out of ten, or 20%.|
+The long route actually earned more on average in this log: 4.4 points, compared with 1.6 for the shortcut. Imitating the highest-scoring trips can mean imitating luck ${cite('paster')}. Now try 12. There’s no matching example, so a model would have to extrapolate ${cite('brandfonbrener')}.|
+<strong>What happens after the turn?</strong> Switch back to 8. If the robot earns 1 point, it now needs 7. Here we count future rewards at their full value, so we simply subtract the observed reward from the target. Move the slider to see how the next target changes. It’s a goal, not a forecast.`,
+`<h3>At the same fork, change the goal</h3>${buttons('goal',['Return 4','Return 8','Return 12'])}<div id="traj" class="tokens"></div><div id="policyBars"></div><output id="policyNote"></output><p class="note">The bars show which routes the recorded trips took, given their return. They are not success rates or model predictions.</p><h3>On a new trip</h3>${slider('reward','Observed first reward',-2,4,1)}<div id="remaining" class="equation"></div>`);
+let goal=4;
+function policy(){
+ $('traj').innerHTML=tokens([`R₁ = ${goal}`,'state: fork','action: ?'],[2]);
+ const [long,shortcut]=goal===4?[9,0]:goal===8?[1,2]:[0,0];
+ const total=long+shortcut;
+ if(total)bars('policyBars',['Long route','Shortcut'],[long/total,shortcut/total]);else $('policyBars').replaceChildren();
+ $('policyNote').textContent=total?`Of ${total} trips that earned ${goal} points, ${long} took the long route and ${shortcut} took the shortcut.`:'No trip earned 12 points. The log gives no route frequencies for this target.';
+ const r=+$('reward').value;
+ returnMap('remaining',goal,r);
+ $('remaining').textContent=`R₂ = ${goal} − (${r}) = ${goal-r}. Append the action taken, then the new target and the new state, before predicting again.`
+}
+function returnMap(before,target,reward){
+ lessonMap(before,'How much reward is still needed?','Reward on the first step','Remaining target',
+  [4,8,12].map(g=>mapLine([[0,(g+2)/14],[1,(g-4)/14]],g===target?'curve':'alt')+mapText(1.04,(g-4)/14,`R = ${g}`,4,'start')).join(''),
+  `Each line starts from a different goal. On the solid line, earning ${reward} leaves ${target-reward} to reach ${target}. A negative reward increases what’s left. ${target===12?'The arithmetic still works, but the log has no trips for this goal.':'This is a target, not a forecast.'}`,
+  [[0,'−2'],[1/3,0],[2/3,2],[1,4]],[[0,0],[.5,7],[1,14]],[(reward+2)/6,(target-reward)/14]);
+}
+group('goal',i=>{goal=4*(i+1);policy()});bind('reward',policy);
+sec('uses','Beyond text','Images, speech, search, tools and control',
+`Our robot’s decoder reads vectors representing states and actions rather than words. That’s a useful way to think about transformers beyond text. A position can represent an image patch or a short stretch of audio. It needn’t start as an ID in a vocabulary.|
+<strong>Start with an image.</strong> To classify it, a vision transformer can read a sequence of patches ${cite('dosovitskiy')}. To answer a question about it, a system can put a vision encoder’s output alongside the prompt embeddings ${cite('liu')} or let a language model consult the image through gated cross-attention ${cite('alayrac')}.|
+What if we want to locate every object in the image? DETR uses a decoder with a set of learned queries, each of which can look for an object. The queries run in parallel ${cite('carion')}. Here, “decoder” doesn’t mean writing from left to right. And a generator needn’t predict the next token: a diffusion transformer can help create an image by repeatedly removing noise ${cite('peebles')}.|
+<strong>Now compare the speech examples.</strong> A transcription system writes down what was said ${cite('radford23')}. An audio question-answering system might instead tell you what sound interrupted the speaker ${cite('chu')}. They share a point on the map because both turn audio into text. To choose between them, we need to know what that text should say.|
+The same distinction applies to search. Retrieving a road notice and writing an answer from it are different jobs. In <dfn>retrieval-augmented generation</dfn> (RAG), the retriever supplies evidence to the generator. The original RAG system trained the query encoder and generator together ${cite('lewisrag')}. An application can also combine separately trained models.`,
+`<h3>Architecture explorer</h3><label for="use">Choose an application</label><select id="use"></select><div id="route"></div><output id="why"></output><p id="measure" class="note"></p>`);
+const uses=[
+['Image classification · ViT','Image patches','Bidirectional encoder → classifier','Image label','A classifier reads the final vector of a class token that gathers evidence from the patches. No text generation is needed.','Top-1 accuracy and calibration','dosovitskiy'],
+['Object detection · DETR','Image features','Encoder → decoder with parallel object queries','Set of labeled boxes','The queries attend to the image memory. During training, each labeled object is matched to a distinct prediction. The remaining slots learn to report “no object”.','Average precision','carion'],
+['Speech transcription · Whisper','Audio spectrogram','Audio encoder → causal decoder','Transcript tokens','Each generated token can consult the encoded audio through cross-attention. Whisper encodes 30-second windows, so it is not a streaming recognizer by default.','Word error rate','radford23'],
+['Audio question answering · Qwen2-Audio','Sound and a question','Audio encoder → language decoder','Answer','Encoded audio features join the prompt. The decoder can answer questions about a sound rather than transcribe it.','Answer accuracy on held-out audio','chu'],
+['Image conversation · LLaVA','Picture and prompt','Vision encoder → projection → language decoder','Text response','In the original LLaVA, a linear projection puts image features alongside text embeddings. The language decoder uses self-attention to read both, without a separate cross-attention block.','Answer quality on held-out images, including hallucination rate','liu'],
+['Document search · dual encoder','Query and documents','Separate encoder passes','Ranked matches','Document vectors are computed once and reused for every query. A cross-encoder can then re-rank the top matches by reading each query and document together.','Recall at k and ranking quality','karpukhin'],
+['Retrieval-augmented answers · RAG','Question and corpus','Retriever → relevant passages → generator','Answer','Retrieval searches an external collection. It is not the decoder’s cross-attention. The original RAG system used BART. A decoder-only model can instead read passages in its prompt. Neither approach guarantees a correct answer.','Evidence recall and support for the answer in the retrieved passages','lewisrag'],
+['Tool calls','Request and available tools','Causal decoder → application','Proposed tool call','A model can propose a tool and its arguments. The application, not the model, is responsible for checking permissions and validating arguments before executing the call.','Task success and invalid-call rate','schick'],
+['Forecasting · Chronos-T5','Past numerical values','Scale and quantize → T5 encoder-decoder','Possible futures','Values are scaled and binned into tokens from a fixed vocabulary. The decoder generates future bins, which are mapped back to numbers. Sampling several trajectories illustrates forecast uncertainty.','Forecast error and interval coverage on later, held-out periods','ansari'],
+['Robotics · OpenVLA','Camera frame and instruction','Two vision encoders → projector → Llama 2 decoder','Discretized action tokens','The model decodes robot actions rather than sentences. Physical control still needs independent safety limits and feedback.','Closed-loop task success and constraint violations','kimvla'],
+['Image synthesis · DiT','Noisy image representation, timestep and class label','Transformer denoiser (no causal mask)','Noise and variance estimates','At each step, the original DiT processes all patches together. A sampler uses its predictions to update the noisy representation. After many steps, a separate decoder converts the result into pixels.','Sample quality, for example Fréchet inception distance (FID)','peebles'],
+['Document extraction · Donut','Page image','Image encoder → text decoder','Structured fields','The decoder writes the fields as a token sequence that is then parsed into a structured format. Valid syntax does not guarantee that the values match the page.','Field-level F1 and tree-edit-distance accuracy','kimdonut']
+];
+uses.forEach(([name],i)=>$('use').add(new Option(name,i)));
+const applications={
+ dosovitskiy:['Image','Label'],carion:['Image','Boxes'],radford23:['Audio','Text'],chu:['Audio','Text'],
+ liu:['Image','Text'],karpukhin:['Text','Ranking'],lewisrag:['Text','Text'],schick:['Text','Call'],
+ ansari:['Series','Forecast'],kimvla:['Image','Action'],peebles:['Image','Noise'],kimdonut:['Image','Text']
+};
+const inputs=['Text','Image','Audio','Series'],outputs=['Label','Ranking','Boxes','Text','Call','Action','Forecast','Noise'];
+function applicationMap(before,key){
+ const [input,output]=applications[key];
+ const x=inputs.indexOf(input)/3,y=outputs.indexOf(output)/7;
+ const points=Object.values(applications).map(([a,b])=>mapDot(inputs.indexOf(a)/3,outputs.indexOf(b)/7,'other')).join('');
+ lessonMap(before,'From input to output','Main input','',
+  points+mapLine([[0,y],[x,y],[x,0]],'guide'),
+  `${input} → ${output}. Each position is a pair of categories, not a score. `+
+   (input==='Audio'?'Whisper and Qwen2-Audio share this point, but only the transcription task asks for the words as spoken.':
+    key==='peebles'?'The map shows the noise prediction at one step, not the finished image. The model also predicts a variance for each element.':
+    input==='Image'?'Stay in the image column and compare predicting a label, locating objects and writing text.':
+    input==='Text'?'Compare ranking documents with writing an answer. The input can stay the same while the output changes.':
+    'The input is a series of observations. The decoder can generate several possible futures rather than a single label.'),
+  inputs.map((v,i)=>[i/3,v]),outputs.map((v,i)=>[i/7,v]),[x,y]);
+}
+$('use').onchange=()=>{
+ const [,a,b,c,d,e,k]=uses[+$('use').value];
+ applicationMap('route',k);
+ $('route').innerHTML=[a,b,c].map((s,i)=>`<div class="stackBox">${i===1?`<strong>${s}</strong>`:s}</div>`).join('<div style="text-align:center">↓</div>');
+ $('why').textContent=d;$('measure').innerHTML=`Suggested evaluation: ${e}. Related paper: ${cite(k)}.`;
+};$('use').onchange();
+sec('glance','Encoder, decoder or both?','Three families and a variation on the mask',
+`To choose an architecture, ask two questions. What information is available when the model makes a prediction? What form should the answer take?|
+Consider our opening sentence again. To classify it, an encoder can read every word before assigning a label. To continue it, a decoder can build on the words so far. To translate it, an encoder can keep the English available while a decoder writes the French.|
+Compare <strong>Encoder-decoder</strong> and <strong>Prefix LM</strong> on the map. Both give the writer access to the same positions. The encoder-decoder uses a separate cross-attention operation. The prefix language model uses the <a class="xref" href="#mask">mask from chapter 02</a> in a single stack. Giving an ordinary causal decoder a prompt does <em>not</em> make it a prefix LM: its prompt positions still can’t look ahead.|
+These are starting points, not exclusive capabilities. A <a class="xref" href="#generate">causal decoder can classify</a> a message too. An encoder-decoder can do so by writing the label ${cite('raffel')}. Which works best depends in part on how the model was trained ${cite('wang22','tay')}. Compare your options on representative examples, measuring both answer quality and the time and resources each needs.`);
+$('glance').querySelector('.prose p:last-child').insertAdjacentHTML('beforebegin',`<table class="glance"><thead><tr><th scope="col">Design</th><th scope="col">Who can see what</th><th scope="col">Example training tasks</th><th scope="col">Typical outputs</th><th scope="col">Examples</th></tr></thead><tbody>
+<tr><th scope="row">Encoder only</th><td data-label="Who can see what">Tokens can use context on both sides. Some layers may restrict attention to a local window.</td><td data-label="Training tasks">Recover masked tokens or predict a label</td><td data-label="Outputs">Labels, tags, embeddings</td><td data-label="Examples">BERT ${cite('devlin')}, ModernBERT ${cite('warner')}, ViT ${cite('dosovitskiy')}</td></tr>
+<tr><th scope="row">Causal decoder only</th><td data-label="Who can see what">Each position can read itself and earlier positions, never later ones.</td><td data-label="Training tasks">Predict the next token or an action</td><td data-label="Outputs">Text, code, actions</td><td data-label="Examples">GPT ${cite('radford18','brown')}, Llama 2 ${cite('touvron')}, Decision Transformer ${cite('chendt')}</td></tr>
+<tr><th scope="row">Encoder-decoder</th><td data-label="Who can see what">The encoder reads the source in both directions. A causal decoder reads the target so far and consults the source via cross-attention.</td><td data-label="Training tasks">Translate, transcribe or restore corrupted text</td><td data-label="Outputs">Translations, transcripts, summaries</td><td data-label="Examples">Original transformer ${cite('vaswani')}, T5 ${cite('raffel')}, BART ${cite('lewisbart')}, Whisper ${cite('radford23')}</td></tr>
+<tr><th scope="row">Prefix LM</th><td data-label="Who can see what">Prefix tokens see the whole prefix. Later positions see themselves and everything before them.</td><td data-label="Training tasks">Continue a given prefix</td><td data-label="Outputs">Text conditioned on a source or prompt</td><td data-label="Examples">UniLM’s sequence-to-sequence mask ${cite('dong')}, the prefix LM compared with T5 ${cite('raffel')}</td></tr>
+</tbody></table>`);
+function visibilityMap(before,family){
+ const names=['Encoder','Causal decoder','Encoder-decoder','Prefix LM'];
+ const split=family>=2;
+ const labels=split?['S1','S2','T1','T2']:['1','2','3','4'];
+ const positions=labels.map((name,i)=>[i/3,name]);
+ let art='';
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+  const allowed=family===0||c<=r||(split&&c<2);
+  const cross=family===2&&r>=2&&c<2;
+  const x=c/3,y=1-r/3;
+  if(cross)art+=`<rect class="spot" x="${mapX(x)-8}" y="${mapY(y)-8}" width="16" height="16"/>`;
+  else art+=mapDot(x,y,allowed?'spot':'other',allowed?8:4);
+ }
+ lessonMap(before,names[family]+': who can read whom?',split?'Source (S) and target (T) positions':'Position supplying information','Reading position',art,
+  ['This example shows a full attention layer. Each position can read all four words. ModernBERT also uses layers that read only a local window.',
+   'The triangle grows by one position per row. The last row can read the entire sequence, even though earlier rows cannot look ahead.',
+   'S1 and S2 are source positions. T1 and T2 are decoder inputs, not the answers they predict. Squares show cross-attention to the source. Filled circles show self-attention.',
+   'The same positions are available as in the encoder-decoder, but now one self-attention mask does the work. S1 and S2 form a bidirectional prefix.'][family]+(family?' Empty circles mark blocked connections.':''),
+  positions,positions.map(([v,name])=>[1-v,name]));
+}
+const comparison=$('glance').querySelector('table');
+comparison.id='comparison';
+comparison.insertAdjacentHTML('beforebegin',buttons('family',['Encoder','Causal decoder','Encoder-decoder','Prefix LM']));
+group('family',i=>visibilityMap('comparison',i));
+sec('check','Which architecture would you choose?','Five design problems with feedback',
+`Try applying what you’ve learned to five problems. Before looking at the choices, picture what the model knows and what a useful answer would look like.|
+Would a label or a reusable vector do the job? Start with an encoder. Does the answer grow one token at a time? Consider a causal decoder. If the writer needs to refer repeatedly to a separately encoded source, consider pairing the two.|
+One problem takes you back to the flood warning. This time the model has already made its prediction. Can you use the costs of the two mistakes to decide what to do?`,
+`<div class="spread"><strong id="progress"></strong><button class="plain" id="restart">Start over</button></div><h3 id="problem"></h3><div class="row" id="answers"></div><output id="feedback" aria-live="polite"></output><button class="primary" id="advance">Next problem</button>`);
+const quiz=[
+['Index a million notices once so you can quickly find the best match for “The bank is flooded”.',['Dual encoder','Joint query-document reranker','Autoregressive translation'],0,['Store each notice vector once and compare it with a new query vector.','A reranker needs a new joint pass for every pair. Use it after retrieval.','Text generation does not provide the reusable search index.']],
+['Predict an action from a target return, the current state and the trip so far.',['Unmasked full episode','Causal trajectory decoder','Document index'],1,['The full episode could reveal the action being predicted.','If positions 1 and 2 hold the return and state, row 2 can use both without seeing the action at position 3.','Similarity search alone does not specify how to condition actions on a return.']],
+['Translate an audio recording with explicit source memory and a growing target prefix.',['Encoder and label head','Language-only prompt without audio','Audio encoder and causal decoder'],2,['A single label cannot express an arbitrary translation.','The system needs the audio evidence.','Cross-attention can retrieve evidence from the recording at each output step.']],
+['The chance of a flood is 20%. A false alarm costs 1, a miss costs 9 and a correct decision costs nothing. What minimizes expected cost?',['Wait','Alert','Always use a 50% threshold'],1,['Waiting risks a costly miss.','The expected cost of an alert is 0.8, compared with 1.8 for waiting.','A 50% threshold ignores the unequal costs.']],
+['Can a causal decoder classify a complete message?',['Yes, from the last valid row','No, it cannot read the future','Only with cross-attention'],0,['The last row can see the entire observed prefix. Attach a head there.','At the final position there are no unseen message tokens.','Self-attention already has the complete message at the final row.']]
+];
+let q=0,correct=0;
+function ask(){
+ $('advanceMap')?.remove();
+ const [text,choices,key,notes]=quiz[q];$('progress').textContent=`Problem ${q+1} of ${quiz.length}`;$('problem').textContent=text;$('answers').replaceChildren();$('feedback').textContent='Choose one answer.';$('advance').disabled=true;$('advance').textContent=q===quiz.length-1?'See result':'Next problem';
+ choices.forEach((x,i)=>{
+  const b=document.createElement('button');b.textContent=x;
+  b.onclick=()=>{
+   b.setAttribute('aria-pressed','true');
+   [...$('answers').children].forEach(t=>t.disabled=true);
+   if(i===key)correct++;
+   $('feedback').textContent=(i===key?'Correct. ':`Not quite. ${notes[i]} Best choice: ${choices[key]}. `)+notes[key];
+   if(q===0)retrievalMap('advance');
+   else if(q===3)costMap('advance',.2,1,9);
+   else visibilityMap('advance',q===2?2:1);
+   $('advance').disabled=false;
+  };
+  $('answers').append(b);
+ })
+}
+$('advance').onclick=()=>{if(++q<quiz.length)return ask();$('advanceMap').remove();$('progress').textContent='Complete';$('problem').textContent=`${correct} of ${quiz.length} correct`;$('answers').replaceChildren();$('feedback').textContent='The same four words can lead to a label, a continuation or a translation. Start with what the model can see and what it needs to produce. If the prediction leads to an action, consider the cost of getting it wrong.';$('advance').disabled=true};
+$('restart').onclick=()=>{q=correct=0;ask()};ask();
+sec('references','References','Original papers and further reading','The examples use invented numbers to make the calculations easy to follow. To see how researchers trained and evaluated real systems, explore the papers below. The list follows the order of the chapters. We give publication years where available, so a linked preprint may have an earlier date. You’ll need an internet connection to open the papers.');
+const order=[];
+for(const ch of $('chapters').children){
+ for(const a of ch.querySelectorAll('a[href^="#ref-"]')){const k=a.getAttribute('href').slice(5);if(!order.includes(k))order.push(k)}
+ if(ch.id==='uses')uses.forEach(u=>{if(!order.includes(u[6]))order.push(u[6])});
+}
+const srcLink=s=>/^\d{4}\.\d{4,5}$/.test(s)?[`https://arxiv.org/abs/${s}`,`arXiv:${s}`]:s.startsWith('10.')?[`https://doi.org/${s}`,`doi:${s}`]:[s,'PDF'];
+$('references').querySelector('.prose').insertAdjacentHTML('beforeend','<ol class="refs">'+order.map(k=>{const [,full,src,note]=R[k],[href,text]=srcLink(src);return `<li id="ref-${k}">${full} <a href="${href}" target="_blank" rel="noopener">${text}</a><span class="note">${note}</span></li>`}).join('')+'</ol>');
+$('references').querySelector('.refs').id='papers';
+const periods=['Before 2015','2015-17','2018-20','2021-23','2024-25'];
+const counts=periods.map(()=>0);
+for(const k of order){
+ const year=Number(R[k][0].slice(-4));
+ counts[year<2015?0:year<2018?1:year<2021?2:year<2024?3:4]++;
+}
+const peak=Math.max(...counts);
+lessonMap('papers','Which years does this reading list cover?','Papers cited here','',
+ counts.map((count,i)=>Array.from({length:count},(_,j)=>mapDot((j+1)/peak,1-i/4,'spot',4.5)).join('')).join(''),
+ 'Each dot represents one reference. The first row groups all papers before 2015. The distribution reflects this reading list, not the volume of research in the field.',
+ [[0,0],[Math.floor(peak/2)/peak,Math.floor(peak/2)],[1,peak]],periods.map((label,i)=>[1-i/4,label]));
+const chapters=[...document.querySelectorAll('details')];
+function sync(){$('expand').textContent=chapters.every(x=>x.open)?'Collapse all':'Expand all'}
+$('expand').onclick=()=>{const open=!chapters.every(x=>x.open);chapters.forEach(x=>x.open=open);sync()};
+chapters.forEach(x=>x.addEventListener('toggle',sync));
+function reveal(id){const el=$(id);const d=el?.closest('details');if(d)d.open=true;return el}
+function jump(){if(location.hash.length>1)reveal(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href').length>1)reveal(decodeURIComponent(a.getAttribute('href').slice(1)))});
+window.addEventListener('hashchange',jump);jump();
+</script></body></html>
