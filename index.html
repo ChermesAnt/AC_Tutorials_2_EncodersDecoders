@@ -562,7 +562,7 @@ th .cite, footer .cite { font-size: 1em; }
   .products { font-size: 16px; }
   .products > div { padding-inline: 0; }
   .stage .triplet .num { overflow-wrap: anywhere; }
-  .brand { font-size: 17px; gap: 6px; }
+  .brand { font-size: clamp(14px, 6.8vw, 17px); gap: 6px; }
   .brand svg { width: 32px; }
   summary { grid-template-columns: 28px 1fr 20px; padding-inline: 0; }
   summary .subtle, footer.subtle { font-size: 14px; }
@@ -725,11 +725,12 @@ th .cite, footer .cite { font-size: 1em; }
 </style></head><body id="top"><header>
   <div class="mast">
     <div class="brand">
-      <svg viewBox="0 0 44 32" fill="currentColor" aria-hidden="true">
-        <path d="M4 4C20 4 19 16 39 16M4 16H39M4 28C20 28 19 16 39 16" fill="none" stroke="currentColor" stroke-width="2.2"/>
-        <circle cx="4" cy="4" r="3.5"/><circle cx="4" cy="16" r="3.5"/><circle cx="4" cy="28" r="3.5"/><circle cx="38" cy="16" r="5"/>
+      <svg viewBox="0 0 44 32" fill="none" aria-hidden="true">
+        <path d="M2.5 25.5 11.5 6.5 20.5 25.5M40.5 9a9.75 9.75 0 1 0 0 14" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11.5 20H15L23 16H32" stroke="currentColor" stroke-width="2.4"/>
+        <g fill="currentColor"><circle cx="11.5" cy="20" r="2.8"/><circle cx="32" cy="16" r="3.2"/></g>
       </svg>
-      AC Tutorials
+      AC Tutorials on AI
     </div>
     <button class="plain" id="expand">Expand all</button>
   </div>
@@ -737,7 +738,7 @@ th .cite, footer .cite { font-size: 1em; }
 <main>
   <div class="cover">
     <div class="intro">
-      <h1><span>2. Encoders &amp; Decoders</span> in Transformers</h1><p class="byline row"><span class="author"><strong>Antonio Criminisi</strong><span class="subtle">VP Applied Science, Microsoft Teams</span></span> <time class="subtle" datetime="2026-12-19">19 December 2026</time></p><p>“The bank is flooded.” How would you classify this message? What might come next? How would you say it in French? Switch between the three tasks to see how a transformer uses the same four words in different ways.</p>
+      <h1><span>2. Encoders &amp; Decoders</span> in Transformers</h1><p class="byline row"><span class="author"><strong>Antonio Criminisi</strong><span class="subtle">VP Applied AI Science, Microsoft</span></span> <time class="subtle" datetime="2026-12-20">20 December 2026</time></p><p>“The bank is flooded.” How would you classify this message? What might come next? How would you say it in French? Switch between the three tasks to see how a transformer uses the same four words in different ways.</p>
 <p class="view-hint">Use full-screen mode for larger diagrams. All examples run offline.</p></div>
 <figure class="scene" id="task-diagram">
 <svg viewBox="0 0 520 250" role="img" aria-labelledby="diagramTitle">
