@@ -963,7 +963,7 @@ function matrix(){
    maskMode===2?'The prefix “The bank is” is read in both directions. Its last row predicts “flooded”.':`This row predicts the next word, “${words[row+1]}”, without seeing it.`)
 }
 group('maskType',i=>{maskMode=i;matrix()});
-sec('classify','Using just the encoder','Classification, tagging and retrieval',
+sec('classify','Encoder','Classification, tagging and retrieval',
 `“The bank is flooded” lands in our inbox. Do we want to sort the message, highlight what happened or find a related warning? All three jobs can start with an encoder. What changes is how we use its output.|
 <strong>Classify the message.</strong> To get one label, we first need a vector for the whole message. We can average the vectors for the words, as in chapter 01, or use the final vector of a special token such as BERT’s [CLS] ${cite('devlin')}. This step is called <dfn>pooling</dfn>. A learned linear layer assigns each class a score, or <dfn>logit</dfn>. A function called <dfn>softmax</dfn> turns these scores into probabilities that sum to one. Higher scores give higher probabilities.|
 Here we want the probability that the message is a flood report, not the probability of a future flood. Move the slider to zero. The logits tie, so each class gets 50%. The S-shaped curve is called a <dfn>sigmoid</dfn>. With two classes, applying it to the first logit minus the second gives exactly the same probability for the first class as softmax. If several labels can apply at once, we can use a separate sigmoid for each label instead.|
@@ -1001,7 +1001,7 @@ function readout(){
  $('headNote').textContent=['One pooled vector → two scores. Equal logits give a 50:50 split.','Four input positions → four tags. O means outside a tagged span.','One query vector → compare with many indexed vectors. The warning ranks first.'][head]
 }
 group('head',i=>{head=i;readout()});bind('logit',readout);
-sec('generate','Using just the decoder','Next-token prediction and generation',
+sec('generate','Decoder','Next-token prediction and generation',
 `Instead of labeling “The bank is flooded”, let’s continue it. A decoder-only model treats the words we supply as the beginning of a sequence. Each token it adds becomes part of the input for its next prediction ${cite('radford18','brown')}.|
 The first step looks much like classification. The model uses the vector at the last position, and the possible classes are all the tokens in its vocabulary. A linear layer produces one logit per token. Softmax turns those logits into probabilities.|
 Choose “after”, then “heavy”, then “rain”. Now select <strong>Reset</strong> and choose “near”. The options have changed to places. Each choice changes what’s likely to come next. This process of building on earlier choices is called <dfn>autoregressive generation</dfn>. It can stop at an end token or a length limit.|
@@ -1031,7 +1031,7 @@ function generate(){
  $('genNote').textContent=options.length?'Logits: '+options.map(([t,z])=>`“${t}”: ${z}`).join(', ')+'. Choose a token to extend the prefix.':'END stops generation. Go back to explore another branch.'
 }
 $('greedy').onclick=()=>$('picks').firstElementChild?.click();$('undo').onclick=()=>{historyTokens.pop();generate()};$('resetGen').onclick=()=>{historyTokens=[];generate()};bind('temp',generate);
-sec('bridge','Putting the two together','Cross-attention and translation',
+sec('bridge','Encoder and decoder','Cross-attention and translation',
 `After writing “La”, should a French translator choose <i>rive</i> (a riverbank) or <i>banque</i> (a financial bank)? The French so far offers little help. The English sentence gives us a clue.|
 The original transformer built on an earlier idea from machine translation: let the decoder consult the source as it writes ${cite('bahdanau','vaswani')}. The encoder reads the English once and produces one vector per position. Together these vectors form the <dfn>encoder memory</dfn>.|
 Each decoder layer uses causal self-attention to read the French so far, then <dfn>cross-attention</dfn> to consult the English. A feed-forward network processes the result. After the last layer, the output head scores the possible next French tokens.|
