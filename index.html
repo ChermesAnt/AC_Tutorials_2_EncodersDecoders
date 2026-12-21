@@ -671,6 +671,7 @@ th .cite, footer .cite { font-size: 1em; }
 #blockFlow .operation{padding:8px 4px;background:var(--cp-surface-soft);font-weight:650}
 #blockFlow .attention{background:var(--cp-accent-soft);border-color:var(--cp-accent);color:var(--cp-accent)}
 #blockFlow .sum{padding:5px 2px;font-size:14px}
+#blockFlow .equation{display:block;margin-top:3px;font-size:15px;font-weight:400}
 #blockFlow .sum .flow-arrow,#blockFlow .source .flow-arrow{width:16px;height:16px;margin:0 4px}
 #blockFlow .down .flow-arrow{display:block;margin:auto;transform:rotate(90deg)}
 #blockChain,.block-path{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}
@@ -767,7 +768,7 @@ th .cite, footer .cite { font-size: 1em; }
 <main>
   <div class="cover">
     <div class="intro">
-      <h1><span>2. Encoders &amp; Decoders</span> in Transformers</h1><p class="byline row"><span class="author"><strong>Antonio Criminisi</strong><span class="subtle">VP Applied AI Science, Microsoft</span></span> <time class="subtle" datetime="2026-12-20">20 December 2026</time></p><p>“The bank is flooded.” How would you classify this message? What might come next? How would you say it in French? Switch between the three tasks to see how a transformer uses the same four words in different ways.</p>
+      <h1><span>2. Encoders &amp; Decoders</span> in Transformers</h1><p class="byline row"><span class="author"><strong>Antonio Criminisi</strong><span class="subtle">VP Applied AI Science, Microsoft</span></span> <time class="subtle" datetime="2026-12-21">21 December 2026</time></p><p>“The bank is flooded.” What's this message about? What might come next? How would you say it in French? Switch between the three tasks to see how a transformer uses the same four words in different ways.</p>
 <p class="view-hint">Use full-screen mode for larger diagrams. All examples run offline.</p></div>
 <figure class="scene" id="task-diagram">
 <svg viewBox="0 0 520 250" role="img" aria-labelledby="diagramTitle" aria-describedby="maskDescription">
@@ -915,8 +916,8 @@ const flowArrow='<svg class="flow-arrow" aria-hidden="true" viewBox="0 0 22 22" 
 sec('architecture','The transformer block','How attention fits into the network',
 `A <dfn>transformer block</dfn> is a layer of a neural network that updates how the model represents each <dfn>token</dfn>, such as a word or part of a word. It takes in one <dfn>vector</dfn> (a list of numbers) per token and returns one updated vector per token. A transformer stacks many of these blocks.|
 <strong>What’s inside a block?</strong> The basic design has two main components: <em>self-attention</em> followed by a <em>feed-forward network</em>. Each has a <em>residual connection</em> and a <em>layer normalization</em> step ${cite('vaswani')}. Here’s what each part contributes.|
-<strong>Self-attention gathers context.</strong> It lets each token gather information from the tokens in its context, as explained in <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/" target="_blank" rel="noopener">Tutorial 1</a>. In “The bank is flooded”, the vector for “bank” can pick up a clue about water from “flooded”.|
-<strong>The feed-forward network processes those clues.</strong> This small neural network works on each vector separately, using the same weights at every position. It can strengthen the water signal in “bank” without looking at “flooded” again.|
+<strong>Self-attention gathers context.</strong> In the notation of <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/" target="_blank" rel="noopener">Tutorial 1</a>, <i>x</i><sub><i>i</i></sub> is the input vector at position <i>i</i> and <i>z</i><sub><i>i</i></sub> is one attention head’s output there. In “The bank is flooded”, a head at “bank” can pick up a clue about water from “flooded”.|
+<strong>The feed-forward network processes those clues.</strong> Attention alone might already suggest a riverbank. So why add another network? While attention gathers clues across tokens, the feed-forward network combines clues within each token’s updated vector <i>h</i><sub><i>i</i></sub>. In the original transformer, the block combines the heads’ outputs into an update <i>a</i><sub><i>i</i></sub>, adds it to <i>x</i><sub><i>i</i></sub> and normalizes the sum to get <i>h</i><sub><i>i</i></sub>. The feed-forward network can then respond more strongly to “bank” and a hint of water together than to either alone. It uses the same weights at every position.|
 In the original design, a first layer combines the vector’s features into a longer list of numbers. A rule called <dfn>ReLU</dfn> replaces negative numbers with zero. A second layer combines the remaining signals into an update the same size as the input ${cite('vaswani')}. The nonlinear step in the middle lets the network respond selectively to combinations of clues.|
 <strong>Residual connections preserve a path for the input.</strong> Instead of replacing a vector with the result of an operation, the block adds the result to the original vector. Each operation can learn what to change without having to recreate what’s already useful ${cite('he')}.|
 <strong>Layer normalization keeps the scale in check.</strong> Over many additions, the numbers can grow or shrink. Layer normalization centers and rescales the features within each token’s vector, then applies a learned scale and shift ${cite('ba')}. This gives the next operation more consistent inputs and can make training more stable.|
@@ -928,16 +929,20 @@ In the original design, a first layer combines the vector’s features into a lo
 </figure><output id="blockCaption" aria-live="polite"></output>
 <p class="note">The side paths carry the inputs to the two additions. The original transformer normalized after each addition. Many newer models normalize before each operation instead ${cite('xiong')}.</p>`);
 const down=`<div class="down">${flowArrow}</div>`;
-function blockStage(label,attention,source){
- return `<div class="branch">${down}<div class="operation${attention?' attention':''}">${label}<span class="source">${source}</span></div>${down}</div>
- <div class="merge"><div class="sum"><strong>Add</strong> ${flowArrow} Layer normalization</div></div>`;
+const tokenVector=letter=>`<i>${letter}</i><sub><i>i</i></sub>`;
+const [xi,ai,hi,fi,yi]=['x','a','h','f','y'].map(tokenVector);
+function blockStage(label,attention,source,operation,sum){
+ return `<div class="branch">${down}<div class="operation${attention?' attention':''}">${label}<span class="source">${source}</span><span class="equation">${operation}</span></div>${down}</div>
+ <div class="merge"><div class="sum"><strong>Add</strong> ${flowArrow} Layer normalization<span class="equation">${sum}</span></div></div>`;
 }
-$('blockStages').innerHTML=blockStage('Self-attention',true,'Mix information across tokens')+
- blockStage('Feed-forward network',false,`Expand ${flowArrow} ReLU ${flowArrow} Project back`)+down;
+$('blockStages').innerHTML=blockStage('Self-attention',true,'Mix information across tokens',
+ `${ai} = SelfAttention(<i>X</i>)<sub><i>i</i></sub>`,`${hi} = LayerNorm(${xi} + ${ai})`)+
+ blockStage('Feed-forward network',false,`Expand ${flowArrow} ReLU ${flowArrow} Project back`,
+ `${fi} = FFN(${hi})`,`${yi} = LayerNorm(${hi} + ${fi})`)+down;
 group('blockChain',i=>{
  $('blockNumber').textContent=`Inside block ${i+1}`;
- $('blockInput').textContent=i?`Vectors from block ${i}`:'Starting vectors + position information';
- $('blockOutput').textContent=i===2?'Final vectors':`Updated vectors for block ${i+2}`;
+ $('blockInput').innerHTML=`${i?`Vectors from block ${i}`:'Starting vectors + position information'}<span class="equation"><i>X</i> has one row ${xi} per token</span>`;
+ $('blockOutput').innerHTML=i===2?`Final vector ${yi} for token <i>i</i>`:`${yi} becomes ${xi} in block ${i+2}`;
  $('blockCaption').textContent=[
   'Block 1 could connect “river” with “overflowed”. The vector for “river” now carries information about the event.',
   'Block 2 could link “It” to the river that overflowed. That context can now travel with the vector for “It”.',
