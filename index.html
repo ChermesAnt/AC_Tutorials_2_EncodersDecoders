@@ -1418,7 +1418,8 @@ $('conclusion').querySelector('.prose').insertAdjacentHTML('beforeend',`
 <li><strong><em>Cross-Attention connects the two stacks.</em></strong> After “La”, both <i>rive</i> and <i>banque</i> were possible. To choose between them, the decoder could consult the English sentence through the encoder’s output vectors (<a class="xref" href="#bridge">section 6</a>).</li>
 <li><strong><em>Instructions and evidence do different jobs.</em></strong> We changed the instructions to get a sentence or a status code. Without the road notice, the right code was UNKNOWN, not CLOSED (<a class="xref" href="#prompts">section 7</a>).</li>
 </ul>
-<p><strong>Choosing an architecture.</strong> Start with the two questions from <a class="xref" href="#glance">section 8</a>: what information should each position be able to use, and what must the model produce?</p>`);
+<p><strong>Choosing an architecture.</strong> Start with the two questions from <a class="xref" href="#glance">section 8</a>: what information should each position be able to use, and what must the model produce?</p>
+<p>Our decoder went straight from the prompt to its answer, and without the road notice it could only say UNKNOWN. In <a class="xref" href="https://chermesant.github.io/AC_Tutorials_3_ThinkingModels/" target="_blank" rel="noopener">Tutorial 3: Thinking and Agentic Models</a>, we’ll see how a decoder can work through a problem before answering, and how it can call tools to look up the notice for itself.</p>`);
 sec('references','References','Original papers and further reading','');
 const order=[];
 for(const ch of $('chapters').querySelectorAll(':scope > details:not(#references)')){
