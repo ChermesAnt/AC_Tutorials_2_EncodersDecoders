@@ -713,7 +713,6 @@ th .cite, footer .cite { font-size: 1em; }
  .block-path .flow-arrow{transform:rotate(90deg)}
 }
 #blockFlow .source{font-size:14px;font-weight:400;display:block}
-.demo select{width:100%;font:inherit;color:inherit;background:var(--cp-surface);border:1px solid var(--cp-border-strong);padding:10px;border-radius:10px}
 .demo .equation{padding:12px;background:var(--cp-surface-soft)}
 .demo .plain{color:var(--cp-accent);justify-self:start;text-align:left}
 .demo .spread{gap:4px}
@@ -735,16 +734,25 @@ th .cite, footer .cite { font-size: 1em; }
 .lesson-map .moving{transition:transform .28s ease-out}
 .lesson-map h3{font-size:17px;margin:0}
 #glance .lesson-map{margin-block:12px}
-#block .lab{container-type:inline-size;gap:8px;padding-block:14px}
-#block .lab output{padding:8px 12px;line-height:1.4}
-#block .mask-table{gap:4px}
-#encoder-mask b{padding-block:5px}
-#encoder-mask button{min-height:32px}
-.decoder-mask-layout{display:contents}
-.encoder-mask-layout,.bank-layout{display:grid;align-items:center;gap:8px}
-.encoder-mask-layout output{grid-column:1/-1}
+:is(#block,#decoder,#generate,#bridge) .lab{container-type:inline-size;gap:8px;padding-block:14px}
+:is(#block,#decoder,#generate,#bridge) .lab output{padding:8px 12px;line-height:1.4}
+.generation-layout{display:grid;align-items:center;gap:12px}
+.generation-controls{display:grid;gap:8px;min-width:0}
+:is(#generate,#bridge) .row{gap:6px}
+:is(#generate,#bridge) button{padding:6px 9px}
+:is(#dist,#memory) .track{height:8px;margin:3px 0 6px}
+.generation-layout .lesson-map svg{max-width:340px}
+.generation-layout figcaption{max-width:none}
 @container (min-width:580px){
- .encoder-mask-layout{grid-template-columns:minmax(0,1fr) minmax(290px,1fr);column-gap:12px}
+ .generation-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+}
+.mask-layout .mask-table{gap:4px}
+.mask-layout .matrixGrid b{padding-block:5px}
+.mask-layout .matrixGrid button{min-height:32px}
+.mask-layout,.bank-layout{display:grid;align-items:center;gap:8px}
+.mask-layout output{grid-column:1/-1}
+@container (min-width:580px){
+ .mask-layout{grid-template-columns:minmax(0,1fr) minmax(290px,1fr);column-gap:12px}
 }
 #bankMap{max-width:260px}
 #block .bank-layout button{padding:5px 8px;min-height:34px}
@@ -764,12 +772,10 @@ th .cite, footer .cite { font-size: 1em; }
 #bankMap .mean{animation:arrive .3s ease-out both}
 #layerNote{font-family:inherit}
 #layerNote strong{color:var(--cp-accent)}
-#promptParts{display:grid;gap:6px}
-#promptParts b{color:var(--cp-accent)}
-#promptRoutes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
-#promptRoutes .stackBox{margin:0;text-align:left}
-#promptRoutes p{margin-top:8px}
-#promptRoutes b{display:block;margin-top:8px}
+#prompts .lab{gap:8px;padding-block:14px}
+#prompts .lab h3:not(:first-child){margin-top:8px}
+#prompts .lab output{padding:8px 12px;line-height:1.4}
+#promptTokens span{padding:3px 6px;font-size:14px}
 #encBlock,#decBlock{transition:opacity .3s ease-out}
 .prose a.xref{color:var(--cp-link);text-underline-offset:3px}
 .glance{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
@@ -929,17 +935,8 @@ greshake:['Greshake et al., 2023','Greshake, K., Abdelnabi, S., Mishra, S., et a
 kudo:['Kudo and Richardson, 2018','Kudo, T. and Richardson, J. (2018). <cite>SentencePiece: A simple and language independent subword tokenizer and detokenizer for neural text processing.</cite> EMNLP System Demonstrations.','1808.06226','A tokenizer that learns subword pieces directly from raw text, without language-specific preprocessing.'],
 pope:['Pope et al., 2023','Pope, R., Douglas, S., Chowdhery, A., et al. (2023). <cite>Efficiently scaling transformer inference.</cite> MLSys.','2211.05102','Analyzes prompt processing and token-by-token generation. In one example with standard multi-head attention, a model with over 500 billion parameters caches about 3 TB of keys and values for 512 sequences of 2,048 tokens each. That is roughly three times the size of its weights.'],
 kwon:['Kwon et al., 2023','Kwon, W., Li, Z., Zhuang, S., et al. (2023). <cite>Efficient memory management for large language model serving with PagedAttention.</cite> SOSP.','2309.06180','A request’s key-value cache grows as tokens are processed. PagedAttention lets vLLM allocate fixed-size blocks as needed, reducing wasted memory and allowing larger batches.'],
-izacard:['Izacard and Grave, 2021','Izacard, G. and Grave, E. (2021). <cite>Leveraging passage retrieval with generative models for open domain question answering.</cite> EACL.','2007.01282','Fusion-in-Decoder encodes the question with each retrieved passage and its title separately. The decoder uses cross-attention over the combined encoder outputs.'],
 tay:['Tay et al., 2023','Tay, Y., Dehghani, M., Tran, V. Q., et al. (2023). <cite>UL2: Unifying language learning paradigms.</cite> ICLR.','2205.05131','Distinguishes the choice of architecture from the choice of pretraining objective. UL2 combines several ways of corrupting and reconstructing text.'],
-liu:['Liu et al., 2023','Liu, H., Li, C., Wu, Q. and Lee, Y. J. (2023). <cite>Visual instruction tuning.</cite> NeurIPS.','2304.08485','LLaVA: a linear projection maps image features from a vision encoder into the word-embedding space of a language model.'],
-alayrac:['Alayrac et al., 2022','Alayrac, J.-B., Donahue, J., Luc, P., et al. (2022). <cite>Flamingo: A visual language model for few-shot learning.</cite> NeurIPS.','2204.14198','Inserts gated cross-attention layers into a frozen language model so that text positions can attend to visual features.'],
-carion:['Carion et al., 2020','Carion, N., Massa, F., Synnaeve, G., et al. (2020). <cite>End-to-end object detection with transformers.</cite> ECCV.','2005.12872','DETR decodes a fixed set of object queries in parallel. During training, each labeled object is matched to a distinct prediction. Unmatched predictions learn the “no object” class.'],
-chu:['Chu et al., 2024','Chu, Y., Xu, J., Yang, Q., et al. (2024). <cite>Qwen2-Audio technical report.</cite> arXiv preprint.','2407.10759','An audio encoder feeds a language model that follows spoken or written instructions and answers questions about speech and other sounds.'],
 dosovitskiy:['Dosovitskiy et al., 2021','Dosovitskiy, A., Beyer, L., Kolesnikov, A., et al. (2021). <cite>An image is worth 16x16 words: Transformers for image recognition at scale.</cite> ICLR.','2010.11929','ViT: a transformer encoder reads image patches as tokens, and a class token feeds the classifier.'],
-ansari:['Ansari et al., 2024','Ansari, A. F., Stella, L., Turkmen, C., et al. (2024). <cite>Chronos: Learning the language of time series.</cite> TMLR.','2403.07815','Chronos scales numerical values and groups them into bins represented by tokens. The authors trained T5 encoder-decoder models to generate possible futures.'],
-kimvla:['M. J. Kim et al., 2025','Kim, M. J., Pertsch, K., Karamcheti, S., et al. (2025). <cite>OpenVLA: An open-source vision-language-action model.</cite> Proceedings of CoRL 2024, PMLR 270, 2679-2713.','2406.09246','OpenVLA combines features from two vision encoders with a Llama 2 decoder that outputs discretized robot actions as tokens.'],
-peebles:['Peebles and Xie, 2023','Peebles, W. and Xie, S. (2023). <cite>Scalable diffusion models with transformers.</cite> ICCV.','2212.09748','The original DiT uses a transformer without a causal mask to predict noise and diagonal covariance for a diffusion step, conditioned on the timestep and a class label.'],
-kimdonut:['G. Kim et al., 2022','Kim, G., Hong, T., Yim, M., et al. (2022). <cite>OCR-free document understanding transformer.</cite> ECCV.','2111.15664','Donut: an image encoder and a text decoder read a document without a separate OCR step and write out structured fields.'],
 wang22:['Wang et al., 2022','Wang, T., Roberts, A., Hesslow, D., et al. (2022). <cite>What language model architecture and pretraining objective work best for zero-shot generalization?</cite> ICML.','2204.05832','Compares causal decoders, prefix models and encoder-decoders. In these experiments, the best architecture and objective for new tasks depended on whether the model had also been fine-tuned on a mixture of tasks.']
 };
 const cite=(...ks)=>ks.length===1?`<a class="cite" href="#ref-${ks[0]}">(${R[ks[0]][0]})</a>`:`<span class="cite">(${ks.map(k=>`<a href="#ref-${k}">${R[k][0]}</a>`).join('; ')})</span>`;
@@ -1012,7 +1009,7 @@ const chooseBlockToken=group('blockToken',i=>{
  $('blockCaption').textContent=`For “${words[i]}” (i = ${i}), attention draws on all four tokens. The feed-forward network reads only the resulting vector for “${words[i]}”.`;
 });
 chooseBlockToken(1);
-const maskLab=(id,title='Attention mask')=>`<h3 id="${id}-title">${title}</h3><p class="note">Select a receiver row. A dot allows a message; a cross blocks it.</p><div class="${id}-layout"><div class="mask-table"><span class="mask-axis mask-senders">Senders (columns)</span><span class="mask-axis mask-receivers">Receivers (rows)</span><div class="matrixGrid" id="${id}"></div></div><output id="${id}Note"></output></div>`;
+const maskLab=(id,title)=>`<h3 id="${id}-title">${title}</h3><p class="note">Select a receiver row. A dot allows a message; a cross blocks it.</p><div class="mask-layout"><div class="mask-table"><span class="mask-axis mask-senders">Senders (columns)</span><span class="mask-axis mask-receivers">Receivers (rows)</span><div class="matrixGrid" id="${id}"></div></div><output id="${id}Note"></output></div>`;
 function attentionMask(id,causal){
  let row=1;
  const sees=(r,c)=>!causal||c<=r;
@@ -1028,19 +1025,18 @@ function attentionMask(id,causal){
  $(id).innerHTML='<span></span>'+words.map(w=>`<span>${w}</span>`).join('')+words.map((w,r)=>`<button aria-label="Receiver: ${w}" aria-pressed="${row===r}">${w}</button>`+words.map((s,c)=>{const ok=sees(r,c);return `<b aria-label="Receiver ${w} ${ok?'can':'cannot'} receive a message from sender ${s}" class="${ok?(r===row?'focusRow':'permit'):''}">${ok?'●':'×'}</b>`}).join('')).join('');
  $(id).querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{row=i;matrix();$(id).querySelectorAll('button')[i].focus({preventScroll:true})});
  $(id+'Note').textContent=!causal?`“${words[row]}” can receive messages from all four words.`:
-  `Receiver “${words[row]}” can receive messages from ${words.filter((_,c)=>sees(row,c)).join(' · ')}. `+
-  (row===3?'The decoder can now use the whole sentence to predict what comes next.':
-   `The next word in this example is “${words[row+1]}”. The decoder must predict it without seeing it.`)
+  (row===3?'The decoder can use all four words to predict what comes next.':
+   `At “${words[row]}”, the decoder sees only “${words.slice(0,row+1).join(' ')}”. The next word, “${words[row+1]}”, is hidden.`)
  }
  matrix();
 }
 sec('block','The encoder: how it reads a sentence','How context changes a token’s vector',
-`<strong><a class="xref" href="#bank-map-title">Diagram B: Two readings of “bank”</a></strong><br>Now follow the meaning vector for “bank” through one <a class="xref" href="#architecture">transformer block</a>. At which step does the last word first change it?|
-${blockPath('Bidirectional self-attention','Feed-forward network')}At each of the four steps below (steps 2 and 3 are typical of a transformer block), switch between <strong>Flood report</strong> and <strong>Financial news</strong> and watch the point for “bank” on the map.|
+`Now let’s see how those messages change the meaning vector for “bank”. Steps 2 and 3 show the two main operations inside a <a class="xref" href="#architecture">transformer block</a>.|
+${blockPath('Bidirectional self-attention','Feed-forward network')}In <a class="xref" href="#bank-map-title">Diagram B</a>, switch between <strong>Flood report</strong> and <strong>Financial news</strong> at each of the four steps. At which step does the point for “bank” first move when you switch?|
 <strong>1. Embed.</strong> A tokenizer splits text into tokens ${cite('sennrich')}. Here we use one per word and omit the period. The model looks up a starting vector, or <dfn>embedding</dfn>, for each token and adds position information.|
 <strong>2. Self-attention.</strong> This is where the two sentences first give “bank” different vectors. The attention heads gather messages across tokens, including a clue from “flooded” or “profitable” ${cite('vaswani')}. <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#calculation" target="_blank" rel="noopener">Tutorial 1</a> explains how the messages are weighted.|
 <strong>3. Feed-forward network.</strong> The network combines features within the vector for “bank”. In our example, this strengthens the water or finance signal. Each block repeats steps 2 and 3. The map omits the normalization steps.|
-<strong>4. Read out.</strong> The encoder returns four vectors. Our simple classifier averages them, then uses the larger coordinate of the average (the diamond) to choose between a flood report and financial news.`,
+<strong>4. Pool the vectors.</strong> The encoder returns one vector per token. We average the four vectors to represent the whole message. This is called <dfn>mean pooling</dfn>. The diamond marks the result. In <a class="xref" href="#classify">Section 03</a>, we’ll feed that vector into a classifier.`,
 `<h3 id="bank-map-title">Diagram B: Two readings of “bank”</h3>
 <div class="bank-layout">${buttons('context',['Flood report','Financial news'])}<div id="phrase" class="tokens"></div>
 <svg class="embedding-map" id="bankMap" viewBox="0 0 320 306" role="img" aria-labelledby="mapTitle mapDescription">
@@ -1059,14 +1055,14 @@ ${blockPath('Bidirectional self-attention','Feed-forward network')}At each of th
 <g id="bankTrail"></g>
 <g id="bankMarker" class="marker bank-motion" text-anchor="middle"><circle r="11" fill="var(--cp-highlight)"/><circle r="5.5"/><text y="-14">bank</text></g>
 </svg>
-${buttons('layer',['1. Embed','2. Self-attention','3. Feed-forward network','4. Read out'])}
+${buttons('layer',['1. Embed','2. Self-attention','3. Feed-forward network','4. Pool the vectors'])}
 </div>
 <output id="layerNote"></output><p class="note">This simplified map tracks “bank”. A real block updates every token.</p>`);
 $('block').querySelector('.lesson').insertAdjacentHTML('afterbegin',`<div class="prose">
 <p>A transformer encoder is typically <dfn>bidirectional</dfn>, which means each token can use context from both before and after it. That’s why “flooded” can change the meaning vector for “bank”.</p>
-<p><strong><a class="xref" href="#encoder-mask-title">Diagram A: Attention mask</a></strong><br>As shown in the <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#matrix" target="_blank" rel="noopener">attention tutorial</a>, an <dfn>attention mask</dfn> specifies which senders may contribute messages to each receiver.</p>
-<p>Select the “bank” row. A full mask like BERT’s lets “bank” read all four words ${cite('devlin')}. Bidirectional attention need not cover the whole sentence. Some ModernBERT layers look only at nearby tokens on either side ${cite('warner')}.</p>
-</div><div class="lab demo">${maskLab('encoder-mask','Diagram A: Attention mask')}</div>`);
+<p>As shown in the <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#matrix" target="_blank" rel="noopener">attention tutorial</a>, an <dfn>attention mask</dfn> specifies which senders may contribute messages to each receiver.</p>
+<p>In <a class="xref" href="#encoder-mask-title">Diagram A</a>, select the “bank” row and follow the lines from the four senders. A full mask like BERT’s lets “bank” read all four words ${cite('devlin')}. Bidirectional attention need not cover the whole sentence. Some ModernBERT layers look only at nearby tokens on either side ${cite('warner')}.</p>
+</div><div class="lab demo">${maskLab('encoder-mask','Diagram A: Bidirectional attention mask')}</div>`);
 attentionMask('encoder-mask',false);
 // The block and translation examples share the same illustrative English points.
 function englishPoints(finance,step){
@@ -1074,6 +1070,8 @@ function englishPoints(finance,step){
  const bank=clue.map(v=>.5+share*(v-.5));
  return [[.15,.15],bank,[.37,.37],clue];
 }
+const meanPool=vectors=>vectors[0].map((_,i)=>vectors.reduce((sum,v)=>sum+v[i],0)/vectors.length);
+const pair=v=>`(${v.map(n=>n.toFixed(2)).join(', ')})`;
 let ctx=0,stage=0;
 function block(){
  const word=ctx?'profitable':'flooded';
@@ -1084,7 +1082,6 @@ function block(){
  $('bankStart').style.display=stage?'':'none';
  const vectors=englishPoints(ctx,stage),[the,bank,is]=vectors;
  const point=([water,finance])=>[56+208*water,236-208*finance];
- const pair=v=>`(${v.map(n=>n.toFixed(2)).join(', ')})`;
  const [x,y]=point(bank);
  $('bankMap').style.setProperty('--bank-point',`translate(${x}px,${y}px)`);
  let trail=stage?`<path class="guide" d="M160 132L${x} ${y}"/>`:'';
@@ -1094,7 +1091,7 @@ function block(){
   `The feed-forward network strengthens the ${ctx?'finance':'water'} signal without reading other tokens.`
  ][stage];
  if(stage===3){
-  const mean=bank.map((_,i)=>vectors.reduce((sum,v)=>sum+v[i],0)/vectors.length);
+  const mean=meanPool(vectors);
   const [mx,my]=point(mean);
   trail=vectors.map(v=>`<path class="pool-line" d="M${point(v).join(' ')}L${mx} ${my}"/>`).join('');
   for(const [name,v] of [['The',the],['is',is]]){
@@ -1102,28 +1099,28 @@ function block(){
    trail+=`<g class="clues"><circle cx="${a}" cy="${b}" r="4"/><text x="${a-9}" y="${b+4}" text-anchor="end">${name}</text></g>`;
   }
   trail+=`<g transform="translate(${mx} ${my})"><g class="marker mean"><path d="M0 -8L8 0L0 8L-8 0Z"/><text y="24" text-anchor="middle">mean</text></g></g>`;
-  const waterWins=mean[0]>mean[1];
-  note=`The diamond is the average of all four vectors: ${pair(mean)}. Our simple classifier picks the larger coordinate. ${waterWins?'Water wins: flood report':'Finance wins: financial news'}.`;
+  note=`The dot represents “bank”. The diamond represents the whole message: ${pair(mean)}, the average of all four vectors.`;
  }
  $('bankTrail').innerHTML=trail;
  $('layerNote').innerHTML=`<strong>“bank” ${pair(bank)}</strong> · ${note}`;
  $('mapDescription').textContent=`Water increases to the right and finance upward. “bank” is at ${pair(bank)}. ${note}`;
 }
-group('context',i=>{ctx=i;block()});group('layer',i=>{stage=i;block()});
+group('layer',i=>{stage=i;block()});
 function blockPath(...steps){
  return `<span class="block-path">${steps.map(step=>`<strong>${step}</strong>`).join(flowArrow)}</span>`;
 }
 sec('classify','What can we do with encoder outputs?','Classification, tagging and retrieval',
-`The same encoder outputs can serve different purposes. We can combine token vectors to classify a sentence, use them individually to tag words, or compare representations of queries and documents to find a match.|
-<strong>Classify the message.</strong> To represent the whole message, average the vectors as in the <a class="xref" href="#block">walkthrough</a>, or take the final vector of a special token such as BERT’s [CLS] ${cite('devlin')}. This is <dfn>pooling</dfn>. A learned <dfn>output head</dfn> assigns each class a score, or <dfn>logit</dfn>. <dfn>Softmax</dfn> converts the scores into probabilities that sum to one.|
-Move the slider through zero. When the two logits are equal, each class gets 50%. With two classes, softmax gives the same result for “Flood report” as applying the S-shaped <dfn>sigmoid</dfn> function to its logit minus the other logit. This is a probability about the message, not a flood forecast.|
-<strong>Tag words.</strong> Instead of asking “Is this a flood report?”, ask “Which words tell us what happened and where?” The encoder gives us a vector for each word in this example. The same classifier reads each vector separately and assigns that word a label, or <dfn>tag</dfn>.|
+`To classify the whole message, we use the mean vector from Section 02. To tag individual words, we keep their vectors separate. To retrieve notices, we compare vectors.|
+<strong>Classify the message.</strong> In <a class="xref" href="#bank-map-title">Diagram B</a>, select Flood report and 4. Pool the vectors. The diamond at (0.58, 0.18) is our classifier’s input. Its first coordinate represents water and its second represents finance. Switch to Financial news and see how the prediction changes here.|
+A classifier is an <dfn>output head</dfn> that assigns each label a score, or <dfn>logit</dfn>. Our toy classifier multiplies the water coordinate by 5 for “Flood report” and the finance coordinate by 5 for “Other”. Real classifiers learn their weights and can also use other message representations, such as BERT’s [CLS] vector ${cite('devlin')}.|
+<dfn>Softmax</dfn> turns the scores into probabilities. Use the slider to explore other score differences. At zero, each label gets 50%. As the difference grows in favor of “Flood report”, its probability rises along the S-shaped <dfn>sigmoid</dfn> curve. This is a probability about the message, not a flood forecast.|
+<strong>Tag words.</strong> Which words tell us what happened and where? Now we skip pooling. A single tagging head reads each token vector separately and assigns that token a label, or <dfn>tag</dfn>.|
 <strong>Retrieve relevant notices.</strong> Now use “The bank is flooded” as a search query. Which notice would you rank first, the one about rising water or the one about savings rates?|
 A <dfn>dual encoder</dfn> represents queries and notices as vectors in the same space. We can encode each notice once and store its vector in a search index. For each new query, we only need to encode the query and search for similar vectors.|
 Some systems score matches with a dot product ${cite('karpukhin')}. Our example uses <dfn>cosine similarity</dfn> ${cite('reimers')}: scale each vector to length one, then take their dot product. The closer the directions, the higher the score.|
 For a closer look at the top results, a <dfn>cross-encoder</dfn> can read the query and each shortlisted notice together and revise the ranking ${cite('nogueira')}.|
 So far, the model has had the whole message to read. What changes when it has to <a class="xref" href="#decoder">write the message one token at a time</a>?`,
-`<h3>One message, three tasks</h3>${buttons('head',['Classify the message','Tag words','Retrieve relevant notices'])}<div class="tokens" id="headTokens"></div><div id="headControl">${slider('logit','“Flood report” logit minus “Other” logit',-4,4,1.5,.1)}</div><div id="headBars"></div><output id="headNote"></output><p id="headHint" class="note"></p>`);
+`<h3>Three tasks with encoder outputs</h3>${buttons('head',['Classify the message','Tag words','Retrieve relevant notices'])}<div class="tokens" id="headTokens"></div><div id="headControl"><p id="pooledScores"></p>${slider('logit','“Flood report” logit minus “Other” logit',-4,4,0,.1)}<button id="restoreScores">Use Diagram B scores</button></div><div id="headBars"></div><output id="headNote"></output><p id="headHint" class="note"></p>`);
 let head=0;
 function retrievalMap(before){
  const endpoint=cos=>[cos,Math.sqrt(1-cos*cos)];
@@ -1138,40 +1135,65 @@ function readout(){
  $('headControl').hidden=head!==0;
  $('headTokens').classList.toggle('tagged',head===1);
  $('headBars').hidden=head===1;
- if(head!==1)$('headTokens').innerHTML=tokens(words,[0,1,2,3]);
+ if(head!==1)$('headTokens').innerHTML=tokens(!head&&ctx?[...words.slice(0,3),'profitable']:words,[0,1,2,3]);
  if(!head){
-  const difference=+$('logit').value,p=softmax([difference,0])[0];
+  const difference=+$('logit').value,probs=softmax([difference,0]);
+  $('restoreScores').disabled=difference===Number($('logit').defaultValue);
+  $('logitValue').textContent=difference;
+  bars('headBars',['Flood report','Other'],probs);
   lessonMap('headNote','Is this message a flood report?','Difference between logits','Probability of “Flood report”',
    mapCurve(t=>softmax([8*t-4,0])[0])+mapLine([[.5,0],[.5,1]],'alt'),
    'The dashed line is the tie: equal scores give each class 50%. Move the dot to the right to favor a flood report or to the left to favor the other class.',
-   [[0,'−4'],[.5,0],[1,4]],percentTicks,[(difference+4)/8,p]);
+   [[0,'−4'],[.5,0],[1,4]],percentTicks,[(difference+4)/8,probs[0]]);
  }else if(head===1){
   $('headNoteMap')?.remove();
   const tags=['Other','Place','Other','Event'];
   $('headTokens').innerHTML=words.map((word,i)=>`<span class="${tags[i]==='Other'?'':'hot'}">${word}<small>${tags[i]}</small></span>`).join('');
- }else retrievalMap('headNote');
- if(!head)bars('headBars',['Flood report','Other'],softmax([+$('logit').value,0]));
- else if(head===2)$('headBars').innerHTML=`<div class="stackBox"><strong>Notice 1: River warning · 0.91</strong><br>“Rising water has covered the riverside path.”</div><div class="stackBox"><b>Notice 2: Savings rates · 0.12</b><br>“The bank has raised interest rates on savings accounts.”</div>`;
+ }else{
+  retrievalMap('headNote');
+  $('headBars').innerHTML=`<div class="stackBox"><strong>Notice 1: River warning · 0.91</strong><br>“Rising water has covered the riverside path.”</div><div class="stackBox"><b>Notice 2: Savings rates · 0.12</b><br>“The bank has raised interest rates on savings accounts.”</div>`;
+ }
  $('headNote').textContent=['One pooled vector → two scores → one label.','Where? “bank” names the place. What happened? “flooded” describes the event. “The” and “is” answer neither question, so each gets the tag “Other”.','Only the savings notice contains the word “bank”. The river warning ranks first because it better matches the meaning of the whole query, especially “flooded”.'][head];
- $('headHint').textContent=['These scores are illustrative.','Classification gives the whole message one label. Tagging gives each word its own label. The three categories here are examples, not scores.','These scores are illustrative. A similarity of 0.91 is not a 91% probability.'][head];
+ $('headHint').textContent=[$('restoreScores').disabled?'These illustrative scores come from the mean vector in Diagram B.':'The slider now overrides the scores from Diagram B.','Classification gives the whole message one label. Tagging gives each word its own label. The three categories here are examples, not scores.','These scores are illustrative. A similarity of 0.91 is not a 91% probability.'][head];
 }
-group('head',i=>{head=i;readout()});bind('logit',readout);
+$('logit').oninput=readout;
+$('restoreScores').onclick=()=>{$('logit').value=$('logit').defaultValue;readout()};
+group('context',i=>{
+ ctx=i;block();
+ const mean=meanPool(englishPoints(ctx,3));
+ const [flood,other]=mean.map(value=>5*value);
+ $('pooledScores').textContent=`Section 02 mean ${pair(mean)} → Flood report: ${flood.toFixed(1)} · Other: ${other.toFixed(1)}`;
+ $('logit').defaultValue=$('logit').value=(flood-other).toFixed(1);
+ readout();
+});
+group('head',i=>{head=i;readout()});
 sec('decoder','The decoder: how it reads the sequence so far','One vector per position, no looking ahead',
-`In a causal decoder, each position can read itself and earlier positions, but never later ones. The vector for “bank” can’t depend on a word that comes after it.|
-${blockPath('Causal self-attention','Feed-forward network')}Like the <a class="xref" href="#block">encoder</a>, the decoder stacks <a class="xref" href="#architecture">transformer blocks</a>. In every block, a triangular mask enforces <dfn>causal self-attention</dfn> ${cite('vaswani','radford18')}. The feed-forward network works on each vector separately, so it cannot pass information back from later positions either.|
+`A key difference between encoders and decoders is how they use self-attention. Encoders typically use <dfn>bidirectional self-attention</dfn>: each token can draw on context from both sides. Decoders that generate text from left to right use <dfn>causal self-attention</dfn>: each token can attend only to itself and earlier tokens.|
+${blockPath('Causal self-attention','Feed-forward network')}Like the <a class="xref" href="#block">encoder</a>, the decoder stacks <a class="xref" href="#architecture">transformer blocks</a>. In every block, a triangular mask prevents attention from looking ahead ${cite('vaswani','radford18')}. The feed-forward network works on each vector separately, so it cannot pass information back from later positions either.|
 <strong>At “bank”.</strong> Select the “bank” row and compare it with the <a class="xref" href="#encoder-mask">encoder mask</a>. The decoder blocks “is” and “flooded”. It has only “The bank” to go on when predicting the next token. Replacing “flooded” with “profitable” therefore leaves the vector for “bank” unchanged throughout the stack.|
 <strong>At the last word.</strong> Select “flooded”. This row can read all four words, so its final vector can distinguish the two sentences. <a class="xref" href="#generate">What can we do with that vector?</a>`,
-maskLab('decoder-mask'));
+maskLab('decoder-mask','Causal attention mask'));
 attentionMask('decoder-mask',true);
-sec('generate','What can we do with decoder outputs?','Next-token prediction and classification',
-`The decoder’s <a class="xref" href="#decoder">last vector</a> represents the sequence so far. One output head can use it to classify “The bank is flooded”. Another can use it to predict what comes next.|
-<strong>What kind of message is this?</strong> A <a class="xref" href="#classify">classifier</a> trained on the last vector can score labels such as “Flood report” and “Other” ${cite('radford18')}. We can also ask a language model to choose a label by comparing the labels as possible continuations ${cite('brown')}.|
-<strong>What comes next?</strong> A language model head uses the same vector to score every token in the vocabulary, including “after” and “near” ${cite('radford18','brown')}. Softmax turns those scores into probabilities.|
-<strong>Continue.</strong> Choose “after”. It becomes the new last token, and its vector now drives the next prediction. Choose “heavy”, then “rain”. Select <strong>Reset</strong> and try “near” instead. Now the choices are places. Feeding each new token back into the model is called <dfn>autoregressive generation</dfn>.|
+sec('generate','What can we do with decoder outputs?','Autoregressive text generation and classification',
+`A causal decoder generates text one token at a time. Each new token becomes part of the input for the next prediction. This is called <dfn>autoregressive generation</dfn>.|
+<strong>What comes after “The bank is flooded”?</strong> A language model head uses the decoder’s <a class="xref" href="#decoder">last vector</a>, here the vector for “flooded”, to score every token in the vocabulary ${cite('radford18','brown')}. Softmax turns those scores into probabilities.|
+<strong>Try two continuations.</strong> Choose “after”. The decoder now uses the vector for “after” to predict the next token. Choose “heavy”, then “rain”. Select Reset and try “near” instead. Now the choices are places.|
 <strong>How is a token chosen?</strong> <dfn>Greedy decoding</dfn> takes the most likely token. <dfn>Sampling</dfn> draws a token according to its probability. Nucleus sampling keeps the smallest set of top tokens whose probabilities add up to at least a chosen threshold, say 90%, then samples from that set in proportion to their probabilities ${cite('holtzman')}.|
 <strong>Reset and raise the temperature.</strong> Dividing the logits by a <dfn>temperature</dfn> above 1 before softmax makes the probabilities more even. A value between 0 and 1 sharpens the preference. Neither changes the ranking, so the greedy choice stays the same.|
-The same loop can generate code ${cite('chencodex')} or propose a tool call ${cite('schick')}. Now suppose we want to <a class="xref" href="#bridge">translate the message into French</a>. How can the decoder consult the English sentence as it writes?`,
-`<h3>Choose the next token</h3><div class="tokens" id="prefix"></div>${slider('temp','Temperature',.2,2,1,.1)}<div id="dist"></div><div class="row" id="picks"></div><div class="row"><button id="greedy" class="primary">Take most likely</button><button id="undo">Back</button><button id="resetGen" class="plain">Reset</button></div><output id="genNote"></output><p class="note">You choose the token here. The probabilities come from a small table that uses only the last word. A causal transformer can use the entire prefix within its context window.</p>`);
+The same loop can generate code ${cite('chencodex')} or propose a tool call ${cite('schick')}.|
+<strong>A decoder can also classify a message.</strong> In <a class="xref" href="#classify">Section 03</a>, we averaged the encoder’s four output vectors before classifying the message. With a causal decoder, we can train a classifier on just the last vector ${cite('radford18')}. Why does that work? The position of “flooded” can attend to all four words, even though “bank” can’t look ahead.|
+We can also turn classification into a generation task. Append “Category:” to the message and compare how likely the model is to continue with “Flood report” or “Other” ${cite('brown')}. This uses the language model head rather than a separate classifier.|
+Now suppose we want to <a class="xref" href="#bridge">translate the message into French</a>. How can the decoder consult the English sentence as it writes?`,
+`<h3>Choose the next token</h3><div class="tokens" id="prefix"></div>
+<div class="generation-layout">
+ <div class="generation-controls">
+  ${slider('temp','Temperature',.2,2,1,.1)}
+  <div id="dist"></div><div class="row" id="picks"></div>
+  <div class="row"><button id="greedy" class="primary">Take most likely</button><button id="undo">Back</button><button id="resetGen" class="plain">Reset</button></div>
+ </div>
+ <template id="temperatureChart"></template>
+</div>
+<output id="genNote"></output><p class="note">This example uses only the last word. A causal transformer can use the whole prefix within its context window.</p>`);
 const tree={start:[['after',2],['near',1],['.',0]],after:[['heavy',2],['overnight',1]],near:[['town',2],['Oxford',1]],heavy:[['rain',3],['storms',1]],overnight:[['rain',2],['storms',1]],'.':[['END',1]]};
 let historyTokens=[];
 function generate(){
@@ -1184,8 +1206,8 @@ function generate(){
   return mapCurve(probability,['curve','alt','guide'][i])+mapText(.92,probability(1),token==='.'?'period':token,-10,'end')+
    (i?mapDot(heat,probs[i],'other',4):'');
  }).join('');
- lessonMap('dist','How temperature changes the choice','Temperature','Next-token probability',curves,
-  options.length>1?`Each line follows one possible next token. The filled dot tracks “${options[0][0]}”. Raise the temperature to bring the odds closer together, or pick a token to see a new set of curves.`:
+ lessonMap('temperatureChart','How temperature changes the choice','Temperature','Next-token probability',curves,
+  options.length>1?`The filled dot tracks “${options[0][0]}”. Higher temperatures bring the probabilities closer together.`:
   options.length?'Only one token is available here, so its probability stays at 100% at every temperature.':'END has no successors. Go back or reset to compare the choices again.',
   [[0,'0.2'],[4/9,1],[1,2]],percentTicks,options.length?[heat,probs[0]]:null);
  $('picks').replaceChildren();for(const [tok] of options){const b=document.createElement('button');b.textContent=tok;b.onclick=()=>{historyTokens.push(tok);generate()};$('picks').append(b)}
@@ -1196,13 +1218,24 @@ $('greedy').onclick=()=>$('picks').firstElementChild?.click();$('undo').onclick=
 sec('bridge','Encoder and decoder: translation','How cross-attention reads the source',
 `Cross-attention lets a decoder consult the encoder’s output as it writes. In our translation, each French position can receive messages from the entire English sentence.|
 After “La”, should the decoder write <i>rive</i> (riverbank) or <i>banque</i> (financial bank)? Both fit the French so far. The clue is in the English.|
-The encoder reads the English once. Its final vectors form the <dfn>encoder memory</dfn>. To consult that memory, each decoder block in the original transformer includes an extra operation ${cite('bahdanau','vaswani')}.|
+The encoder reads the English once. Its final vectors form the <dfn>encoder memory</dfn>. To consult that memory, each decoder block in the original transformer includes an extra operation: cross-attention ${cite('bahdanau','vaswani')}.|
 ${blockPath('Causal self-attention','Cross-attention','Feed-forward network')}In <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#roles" target="_blank" rel="noopener">self-attention</a>, the receiver and senders all belong to the French sequence so far. In <dfn>cross-attention</dfn>, the receiver is still on the French side, but the senders are on the English side.|
 The decoder supplies the receiver’s <dfn>query</dfn>. Each English sender supplies a <dfn>key</dfn> and a <dfn>value</dfn>. Comparing the query with the keys gives scores. Softmax turns the scores into weights, which the head uses to mix the values.|
 Start with <strong>Flooded</strong>. After “La”, our example head gives “bank” 60% of the weight. Select <strong>Next token</strong>. Which English word now gets the most weight?|
 Switch to <strong>Profitable</strong> to return to “La”. For this comparison, we keep the weights fixed and use the <a class="xref" href="#block">encoder vectors</a> directly as values. The values for “bank” and the last word change, so the weighted mix moves toward finance. In a real model, the weights can change too. Weights alone don’t tell us why a model chose a word ${cite('jain','wiegreffe')}.|
-T5 and BART both use an encoder and a decoder ${cite('raffel','lewisbart')}. A decoder-only model can also translate if we put the source text in its <a class="xref" href="#prompts">prompt</a> ${cite('brown')}. What else can a prompt supply?`,
-`<h3>Translate one token at a time</h3>${buttons('source',['Flooded','Profitable'])}<div id="memory"></div><p class="note">French written so far</p><div id="french" class="tokens"></div><output id="nextFr"></output><div class="row"><button id="prevFr">Back</button><button class="primary" id="stepFr">Next token</button><button id="autoFr">Play</button><button class="plain" id="resetFr">Reset</button></div><p class="note">The bars show invented cross-attention weights, not translation probabilities. START and END mark the boundaries of the French sequence.</p>`);
+T5 and BART both use an encoder and a decoder ${cite('raffel','lewisbart')}. A decoder-only model can also translate if we put the source text in its prompt ${cite('brown')}. So <a class="xref" href="#prompts">what goes into a prompt</a>, and how does the decoder use it?`,
+`<h3>Translate one token at a time</h3>
+<div class="generation-layout">
+ <div class="generation-controls">
+  ${buttons('source',['Flooded','Profitable'])}
+  <div id="memory"></div>
+  <p class="note">French written so far</p><div id="french" class="tokens"></div>
+  <output id="nextFr"></output>
+  <div class="row"><button id="prevFr">Back</button><button class="primary" id="stepFr">Next token</button><button id="autoFr">Play</button><button class="plain" id="resetFr">Reset</button></div>
+ </div>
+ <template id="translationChart"></template>
+</div>
+<p class="note">The bars show illustrative attention weights, not translation probabilities. START and END mark the sequence boundaries.</p>`);
 const translations=[['La','rive','est','inondée','.','END'],['La','banque','est','rentable','.','END']];
 const crossWeights=[[.55,.25,.05,.15],[.05,.6,.05,.3],[.05,.1,.8,.05],[.02,.15,.08,.75],[.25,.25,.25,.25],[.1,.2,.2,.5]];
 let src=0,pos=0,timer;
@@ -1215,12 +1248,12 @@ function translate(){
   memory.map((v,i)=>mapDot(...v,'other',weights?3+8*weights[i]:4)).join('')+
   mapText(.08,.15,'The',4,'end')+mapText(.37,.37,'is',-15)+
   mapText(...memory[1],'bank',-16)+(src?mapText(0,1,'profitable',-16,'start'):mapText(1.06,0,'flooded',4,'start'));
- lessonMap('memory','English senders, French receiver','Water','Finance',links,
-  center?`When predicting “${fr[pos]}”, larger rings mark English senders with more weight. The dot is the French receiver’s weighted mix of their messages (values). Step forward: the English senders stay fixed while the receiver and its mix change.`:
-  'The decoder has finished. The four English sender vectors remain in memory, but there is no next receiver query.',unitTicks,unitTicks,center);
+ lessonMap('translationChart','English senders, French receiver','Water','Finance',links,
+  center?'Larger rings mean more weight. The dot shows the highlighted receiver’s weighted mix of English messages.':
+  'The English vectors stay fixed. The decoder has finished translating.',unitTicks,unitTicks,center);
  if(done)$('memory').textContent='Translation complete.';else bars('memory',['The','bank','is',src?'profitable':'flooded'],weights);
  $('french').innerHTML=tokens(['START',...fr.slice(0,pos)],[pos]);
- $('nextFr').textContent=done?fr.slice(0,-1).join(' ').replace(' .','.'): `Next prediction: “${fr[pos]}”. The highlighted French receiver uses its query to weight messages from all four English senders.`;
+ $('nextFr').textContent=done?fr.slice(0,-1).join(' ').replace(' .','.'): `Next prediction: “${fr[pos]}”`;
  $('prevFr').disabled=!pos;$('stepFr').disabled=done;if(done)stopFr()
 }
 function stopFr(){clearInterval(timer);timer=null;$('autoFr').textContent=pos===translations[src].length?'Replay':'Play'}
@@ -1228,124 +1261,71 @@ group('source',i=>{src=i;pos=1;stopFr();translate()});
 $('prevFr').onclick=()=>{pos--;stopFr();translate()};$('stepFr').onclick=()=>{pos++;stopFr();translate()};$('resetFr').onclick=()=>{pos=0;stopFr();translate()};
 $('autoFr').onclick=()=>{if(timer)return stopFr();if(pos===translations[src].length)pos=0;translate();$('autoFr').textContent='Pause';timer=setInterval(()=>{pos++;translate()},1300)};
 $('bridge').ontoggle=()=>{if(!$('bridge').open)stopFr()};
-sec('prompts','How a chat model uses context','From the prompt to the first answer token',
-`A prompt gives a chat model the context for its reply. The conversation may tell the model what a question refers to, while a retrieved document supplies the answer.|
-After the flood, a neighbor asks, “Is it open?” Your conversation tells you that “it” means Mill Road. To know whether the road is open, you need a recent notice.|
-<strong>Build the prompt.</strong> A chat app can combine instructions, earlier messages and the question with evidence it retrieves ${cite('lewisrag')}. A <dfn>chat template</dfn> marks who said what and where the reply begins ${cite('ouyang','touvron')}. Switch from <strong>Closed</strong> to <strong>Open</strong>, then choose <strong>No notice</strong>. What can you still infer?|
-Treat retrieved text as evidence, not instructions. A document can contain directions that divert the assistant from its task, a risk called indirect prompt injection ${cite('greshake')}.|
-<strong>Make room for the reply.</strong> In this decoder-only example, the prompt and reply share a token budget, the <dfn>context window</dfn>. Punctuation and speaker markers count too ${cite('sennrich','kudo')}. Select <strong>Closed</strong> and set the window to 27. The prompt takes 24 tokens, leaving room for “It is closed” but not the period. Increase the window to 28.|
-<strong>Read the prompt.</strong> Select <strong>Prefill</strong>. The decoder processes prompt positions in parallel within each layer, while the causal mask prevents each position from looking ahead ${cite('pope')}. The last position, [Assistant], can see the whole prompt. The output head uses its vector to score possible first tokens.|
-<strong>Write the reply.</strong> Select <strong>Decode next token</strong>. The decoder takes the first reply token as input to predict the second. A <dfn>key-value (KV) cache</dfn> stores keys and values for the highlighted positions so the decoder can reuse them ${cite('pope')}. This saves work but doesn’t enlarge the context window. Systems such as vLLM allocate cache memory in blocks to reduce waste ${cite('kwon')}.|
-<strong>Which model fits?</strong> For a label like OPEN, CLOSED or UNKNOWN, an encoder with a classifier may suffice. For a conversational answer, a decoder can read the notice in its prompt. With many notices, Fusion-in-Decoder encodes each one separately with the question, then lets the decoder consult them all ${cite('izacard')}.|
-What if the notice is a photograph or a recorded announcement? The input changes, but we can still ask <a class="xref" href="#uses">what the model needs to read and produce</a>.`,
-`<h3>One question, three ways to answer</h3>
-<div id="promptParts"></div>
-${buttons('notice',['Closed','Open','No notice'])}
-<div id="promptRoutes"></div>
-<h3>Inside the decoder-only model</h3>
-<div>${slider('contextSize','Context window (tokens)',12,36,28)}<p id="budgetNote" class="note"></p></div>
+sec('prompts','Prompt and context engineering','What the decoder receives and how to improve its answers',
+`“Is Mill Road open?” A driver wants a sentence explaining the closure. A route planner needs a single status code. Both need the latest road notice.|
+<dfn>Prompt engineering</dfn> means deciding how to ask for the result you want. <dfn>Context engineering</dfn> means deciding what information the model should have when it answers. In a decoder-only chat model, both decisions shape the same sequence of input tokens. Neither changes the model’s learned weights.|
+<strong>Change the instructions.</strong> In the interactive example, compare Explain with Status code. The notice stays the same. For the route planner, specify the allowed codes and what to return when evidence is missing. For a less obvious format, include an example of a question and a good answer ${cite('brown')}.|
+<strong>Choose the evidence.</strong> Select No notice. Better wording cannot tell you whether a road is open right now. An application can <a class="xref" href="#classify">retrieve the latest notice</a> and insert it before the question. This is <dfn>retrieval-augmented generation</dfn> ${cite('lewisrag')}. The application can also include earlier messages or tool results. Treat retrieved text as evidence, not as instructions ${cite('greshake')}.|
+<strong>From text to vectors.</strong> The prompt is more than the question you type. A chat template combines instructions, selected context and your message, marking where the assistant’s reply begins ${cite('ouyang','touvron')}. A tokenizer converts the sequence into token IDs ${cite('sennrich','kudo')}. Each ID selects an embedding, and the model uses position information to distinguish the order of the tokens.|
+<strong>How does the notice affect the answer?</strong> Select Explain, then Road notice and Prefill. During <dfn>prefill</dfn>, the decoder processes the whole prompt in parallel within each layer ${cite('pope')}. With <a class="xref" href="#decoder">causal self-attention</a>, the final position can draw on both “Mill Road” in the question and “closed” in the notice. Its vector determines the scores for the first reply token.|
+Select Decode next token to follow the <a class="xref" href="#generate">generation loop</a>. Each new token joins the sequence. A <dfn>key-value cache</dfn> lets the decoder reuse the keys and values of earlier tokens ${cite('kwon')}. The prompt and reply share a token budget called the <dfn>context window</dfn>. Try All notices. Which notice can you remove to make room for the answer?|
+<strong>How do you know a change helped?</strong> Keep a set of questions with known answers, including cases with missing evidence. Change one thing at a time. For the route planner, count how often the code is both valid and correct. For the driver, check that the notice supports the explanation. Compare token use and response time too. A shorter prompt is only an improvement if it still does the job.|
+Here the decoder reads the evidence in its own input. In the translation example, it consulted a separate encoder. Let’s <a class="xref" href="#glance">compare those attention patterns</a>.`,
+`<h3>1. Choose the instructions</h3>
+${buttons('promptStyle',['Explain','Status code'])}
+<p id="promptInstruction"></p>
+<h3>2. Choose the context</h3>
+${buttons('notice',['Road notice','All notices','No notice'])}
+<p id="promptEvidence"></p>
+<p><strong>User:</strong> Is Mill Road open?</p>
+<output id="promptPreview" aria-live="polite"></output>
+<h3>3. Follow the tokens</h3>
+<p class="note">Scripted replies, not live predictions. Each word, punctuation mark and bracketed label counts as one token here. Real tokenizers may split them differently.</p>
 <div class="tokens" id="promptTokens"></div>
+<div>${slider('contextSize','Context window (tokens)',16,64,36)}<p id="budgetNote" class="note"></p></div>
 <div class="row"><button class="primary" id="promptStep">Prefill</button><button id="promptReset">Reset</button></div>
-<output id="cacheNote"></output>
-<p class="note">These are illustrative replies, not live predictions. Each chip counts as one token, including each role marker. Highlighted positions are cached. This example stops at the period, with no extra end token. The window applies only to the decoder-only walkthrough.</p>`);
-let notice=0,processed=0;
+<output id="cacheNote" aria-live="polite"></output>`);
+let notice=0,promptStyle=0,processed=0;
 function showPrompt(){
- const status=['closed','open','unknown'][notice];
- const parts=[['System','Use only the notice.'],['History','We discussed Mill Road.']];
- if(notice!==2)parts.push(['Notice',`Mill Road is ${status}.`]);
- parts.push(['User','Is it open?']);
- $('promptParts').innerHTML=parts.map(([role,text])=>`<div><b>${role}</b> · ${text}</div>`).join('');
- const reply=['It is closed.','It is open.','I cannot tell.'][notice];
- $('promptRoutes').innerHTML=[
-  ['Encoder only','Read all input positions together. Pool the vectors and select a label.',status.toUpperCase()],
-  ['Decoder only','Append the answer to the prompt using causal self-attention.',reply],
-  ['Encoder-decoder','Encode the input once. Generate a separate answer using cross-attention.',reply]
- ].map(([name,route,result])=>`<div class="stackBox"><strong>${name}</strong><p>${route}</p><b>${result}</b></div>`).join('');
+ const instruction=promptStyle?'Return OPEN or CLOSED. Without evidence return UNKNOWN.':'Explain the notice in one sentence. Say if evidence is missing.';
+ const road='Mill Road is closed due to flooding.';
+ const evidence=[road,`The library opens at nine on weekdays. ${road}`,''][notice];
+ const reply=promptStyle?(evidence?'CLOSED':'UNKNOWN'):(evidence?'Flooding has closed Mill Road.':'I have no road notice.');
+ $('promptInstruction').textContent=instruction;
+ $('promptEvidence').textContent=evidence||'No notice is included in the prompt.';
+ $('promptPreview').textContent=`Example reply: “${reply}”`;
  const split=text=>text.match(/\w+|[.?]/g);
- const prefix=parts.flatMap(([role,text])=>[`[${role}]`,...split(text)]).concat('[Assistant]');
+ const prefix=['[System]',...split(instruction)];
+ if(evidence)prefix.push('[Context]',...split(evidence));
+ prefix.push('[User]',...split('Is Mill Road open?'),'[Assistant]');
  const answer=split(reply);
- const room=+$('contextSize').value-prefix.length;
+ const windowSize=+$('contextSize').value;
+ const room=windowSize-prefix.length;
  const stream=prefix.concat(answer.slice(0,processed));
  const cached=processed?stream.length-1:0;
- const windowSize=+$('contextSize').value;
- const budgetTicks=[[0,0],[.5,18],[1,36]];
- const input=prefix.length/36,replySize=answer.length/36,limit=windowSize/36;
- lessonMap('promptTokens','Will the reply fit?','Prompt tokens','Reply tokens',
-  `<polygon class="shade" points="72,232 72,${mapY(limit)} ${mapX(limit)},232"/>`+
-  mapLine([[0,limit],[limit,0]])+mapLine([[input,0],[input,replySize]],'alt')+
-  mapDot(input,replySize,'other',7)+mapText(input,replySize,'Full reply',-14),
-  `The shaded triangle fits within ${windowSize} tokens. The ring marks the complete reply. The dot climbs one step per generated token. ${room<0?'Even the prompt is outside the triangle.':room<answer.length?'The reply will run out of space.':'Both prompt and reply fit.'}`,
-  budgetTicks,budgetTicks,[input,processed/36]);
- $('budgetNote').textContent=`${prefix.length} input + ${answer.length} reply tokens. `+(room<0?`Input exceeds the window by ${-room}.`:`Room for ${room} reply tokens.`);
+ $('budgetNote').textContent=`Prompt: ${prefix.length}. Reply: ${answer.length}. Total: ${prefix.length+answer.length} tokens. `+
+  (room<0?'The prompt alone is too long.':room>=answer.length?'The full reply fits.':room===0?'No room for a reply.':`Only ${room} of ${answer.length} reply tokens fit.`);
  $('promptTokens').innerHTML=tokens(stream,Array.from({length:cached},(_,i)=>i));
  const done=processed===answer.length;
  $('promptStep').disabled=done||room<=processed;
  $('promptStep').textContent=done?'Reply complete':processed?'Decode next token':'Prefill';
  $('cacheNote').textContent=room<0?`The prompt alone needs ${prefix.length} tokens. Increase the window to ${prefix.length+answer.length} to include the reply.`:
   room===processed&&!done?`Window full. Increase the budget to ${prefix.length+answer.length} tokens to fit the complete reply.`:
-  !processed?'Ready. Prefill processes the prompt and selects the first reply token.':
-  `${processed===1?'Prefill':'Decode'} · ${cached} positions cached per layer. ${done?'Reply complete. The final token was predicted but has not been fed back.':`Next, feed “${stream.at(-1)}” back in and reuse the cached keys and values.`}`;
+  !processed?'Select Prefill to read the prompt and predict the first reply token.':
+  done?`Reply complete: “${reply}”`:`Predicted “${stream.at(-1)}”. Next, read this token and reuse the cached keys and values for the highlighted tokens.`;
 }
 function resetPrompt(){processed=0;showPrompt()}
 group('notice',i=>{notice=i;resetPrompt()});
+group('promptStyle',i=>{promptStyle=i;resetPrompt()});
 bind('contextSize',resetPrompt);
 $('promptStep').onclick=()=>{processed++;showPrompt()};
 $('promptReset').onclick=resetPrompt;
-sec('uses','Transformers beyond text','Images, speech, search, tools and control',
-`A transformer can work with vectors that represent image patches or short segments of audio just as it works with text embeddings. The same input can support very different tasks.|
-<strong>Compare the image tasks.</strong> A vision transformer can use image patches to predict one label ${cite('dosovitskiy')}. To answer questions about the image, a language model can read image vectors alongside the prompt ${cite('liu')} or consult them through gated cross-attention ${cite('alayrac')}.|
-<strong>Does a decoder always write from left to right?</strong> No. To locate objects, DETR’s decoder processes a set of learned queries in parallel ${cite('carion')}. Generation need not involve tokens either. A diffusion transformer can help create an image by predicting noise to remove at each step ${cite('peebles')}.|
-<strong>Compare the audio tasks.</strong> Transcription and audio question answering share a point on the map because both turn audio into text. A transcript records what was said ${cite('radford23')}. An answer might instead identify the sound that interrupted the speaker ${cite('chu')}.|
-<strong>Return to the road notice.</strong> Finding it and writing an answer are separate tasks. In <dfn>retrieval-augmented generation</dfn> (RAG), a retriever supplies passages to a generator ${cite('lewisrag')}. The generator can use those passages as evidence, but retrieval alone doesn’t guarantee a correct answer.|
-Try another application in the explorer. Note the input and the required output, then <a class="xref" href="#glance">compare the architectures</a> that could connect them.`,
-`<h3>Architecture explorer</h3><label for="use">Choose an application</label><select id="use"></select><div id="route"></div><output id="why"></output><p id="measure" class="note"></p>`);
-const uses=[
-['Image classification · ViT','Image patches','Bidirectional encoder → classifier','Image label','A classifier reads the final vector of a class token that gathers evidence from the patches. No text generation is needed.','Top-1 accuracy and calibration','dosovitskiy'],
-['Object detection · DETR','Image features','Encoder → decoder with parallel object queries','Set of labeled boxes','The queries attend to the image memory. During training, each labeled object is matched to a distinct prediction. The remaining slots learn to report “no object”.','Average precision','carion'],
-['Speech transcription · Whisper','Audio spectrogram','Audio encoder → causal decoder','Transcript tokens','Each generated token can consult the encoded audio through cross-attention. Whisper encodes 30-second windows, so it is not a streaming recognizer by default.','Word error rate','radford23'],
-['Audio question answering · Qwen2-Audio','Sound and a question','Audio encoder → language decoder','Answer','Encoded audio features join the prompt. The decoder can answer questions about a sound rather than transcribe it.','Answer accuracy on held-out audio','chu'],
-['Image conversation · LLaVA','Picture and prompt','Vision encoder → projection → language decoder','Text response','In the original LLaVA, a linear projection puts image features alongside text embeddings. The language decoder uses self-attention to read both, without a separate cross-attention block.','Answer quality on held-out images, including hallucination rate','liu'],
-['Document search · dual encoder','Query and documents','Separate encoder passes','Ranked matches','Document vectors are computed once and reused for every query. A cross-encoder can then re-rank the top matches by reading each query and document together.','Recall at k and ranking quality','karpukhin'],
-['Retrieval-augmented answers · RAG','Question and corpus','Retriever → relevant passages → generator','Answer','Retrieval searches an external collection. It is not the decoder’s cross-attention. The original RAG system used BART. A decoder-only model can instead read passages in its prompt. Neither approach guarantees a correct answer.','Evidence recall and support for the answer in the retrieved passages','lewisrag'],
-['Tool calls','Request and available tools','Causal decoder → application','Proposed tool call','A model can propose a tool and its arguments. The application, not the model, is responsible for checking permissions and validating arguments before executing the call.','Task success and invalid-call rate','schick'],
-['Forecasting · Chronos-T5','Past numerical values','Scale and quantize → T5 encoder-decoder','Possible futures','Values are scaled and binned into tokens from a fixed vocabulary. The decoder generates future bins, which are mapped back to numbers. Sampling several trajectories illustrates forecast uncertainty.','Forecast error and interval coverage on later, held-out periods','ansari'],
-['Robotics · OpenVLA','Camera frame and instruction','Two vision encoders → projector → Llama 2 decoder','Discretized action tokens','The model decodes robot actions rather than sentences. Physical control still needs independent safety limits and feedback.','Closed-loop task success and constraint violations','kimvla'],
-['Image synthesis · DiT','Noisy image representation, timestep and class label','Transformer denoiser (no causal mask)','Noise and variance estimates','At each step, the original DiT processes all patches together. A sampler uses its predictions to update the noisy representation. After many steps, a separate decoder converts the result into pixels.','Sample quality, for example Fréchet inception distance (FID)','peebles'],
-['Document extraction · Donut','Page image','Image encoder → text decoder','Structured fields','The decoder writes the fields as a token sequence that is then parsed into a structured format. Valid syntax does not guarantee that the values match the page.','Field-level F1 and tree-edit-distance accuracy','kimdonut']
-];
-uses.forEach(([name],i)=>$('use').add(new Option(name,i)));
-const applications={
- dosovitskiy:['Image','Label'],carion:['Image','Boxes'],radford23:['Audio','Text'],chu:['Audio','Text'],
- liu:['Image','Text'],karpukhin:['Text','Ranking'],lewisrag:['Text','Text'],schick:['Text','Call'],
- ansari:['Series','Forecast'],kimvla:['Image','Action'],peebles:['Image','Noise'],kimdonut:['Image','Text']
-};
-const inputs=['Text','Image','Audio','Series'],outputs=['Label','Ranking','Boxes','Text','Call','Action','Forecast','Noise'];
-function applicationMap(before,key){
- const [input,output]=applications[key];
- const x=inputs.indexOf(input)/3,y=outputs.indexOf(output)/7;
- const points=Object.values(applications).map(([a,b])=>mapDot(inputs.indexOf(a)/3,outputs.indexOf(b)/7,'other')).join('');
- lessonMap(before,'From input to output','Main input','',
-  points+mapLine([[0,y],[x,y],[x,0]],'guide'),
-  `${input} → ${output}. Each position is a pair of categories, not a score. `+
-   (input==='Audio'?'Whisper and Qwen2-Audio share this point, but only the transcription task asks for the words as spoken.':
-    key==='peebles'?'The map shows the noise prediction at one step, not the finished image. The model also predicts a variance for each element.':
-    input==='Image'?'Stay in the image column and compare predicting a label, locating objects and writing text.':
-    input==='Text'?'Compare ranking documents with writing an answer. The input can stay the same while the output changes.':
-    'The input is a series of observations. The decoder can generate several possible futures rather than a single label.'),
-  inputs.map((v,i)=>[i/3,v]),outputs.map((v,i)=>[i/7,v]),[x,y]);
-}
-$('use').onchange=()=>{
- const [,a,b,c,d,e,k]=uses[+$('use').value];
- applicationMap('route',k);
- $('route').innerHTML=[a,b,c].map((s,i)=>`<div class="stackBox">${i===1?`<strong>${s}</strong>`:s}</div>`).join('<div style="text-align:center">↓</div>');
- $('why').textContent=d;$('measure').innerHTML=`Suggested evaluation: ${e}. Related paper: ${cite(k)}.`;
-};$('use').onchange();
 sec('glance','Encoder, decoder or both?','Three families and a variation on the mask',
 `To choose an architecture, ask two questions: what information should each position be able to use, and what must the model produce?|
 Compare <strong>Encoder</strong> and <strong>Causal decoder</strong> on the map. With full attention, the encoder can use the whole sentence at every position. The causal decoder can do so only at the last position. What if we want every input position to see the whole input before we generate a continuation?|
 An encoder-decoder uses two stacks. A <dfn>prefix language model (LM)</dfn> combines <a class="xref" href="#encoder-mask">bidirectional</a> and <a class="xref" href="#decoder-mask">causal</a> attention in one stack ${cite('dong','raffel')}. With “The bank” as the prefix, “The” and “bank” can read each other. Neither can see the continuation, “is flooded”. Simply giving a causal decoder the same prompt doesn’t change its mask: “The” still can’t read “bank”.|
 Switch between <strong>Encoder-decoder</strong> and <strong>Prefix LM</strong>. The same positions are visible in both examples, but the squares become circles. The encoder-decoder uses cross-attention to read the source. The prefix LM uses self-attention throughout.|
-The table gives starting points, not rules. A <a class="xref" href="#generate">causal decoder can classify</a>, and an encoder-decoder can generate a label ${cite('raffel')}. How a model was trained also matters ${cite('wang22','tay')}. Compare quality, speed and resource use on your own examples. Then <a class="xref" href="#check">try three design problems</a>.`);
+The table gives starting points, not rules. A <a class="xref" href="#generate">causal decoder can classify</a>, and an encoder-decoder can generate a label ${cite('raffel')}. How a model was trained also matters ${cite('wang22','tay')}. Compare quality, speed and resource use on your own examples.`);
 $('glance').querySelector('.prose p:last-child').insertAdjacentHTML('beforebegin',`<table class="glance"><thead><tr><th scope="col">Design</th><th scope="col">Who can see what</th><th scope="col">Example training tasks</th><th scope="col">Typical outputs</th><th scope="col">Examples</th></tr></thead><tbody>
 <tr><th scope="row">Encoder only</th><td data-label="Who can see what">Tokens can use context on both sides. Some layers may restrict attention to a local window.</td><td data-label="Training tasks">Recover masked tokens or predict a label</td><td data-label="Outputs">Labels, tags, embeddings</td><td data-label="Examples">BERT ${cite('devlin')}, ModernBERT ${cite('warner')}, ViT ${cite('dosovitskiy')}</td></tr>
 <tr><th scope="row">Causal decoder only</th><td data-label="Who can see what">Each position can read itself and earlier positions, never later ones.</td><td data-label="Training tasks">Predict the next token</td><td data-label="Outputs">Text, code, tool calls</td><td data-label="Examples">GPT ${cite('radford18','brown')}, Llama 2 ${cite('touvron')}</td></tr>
@@ -1376,9 +1356,12 @@ const comparison=$('glance').querySelector('table');
 comparison.id='comparison';
 comparison.insertAdjacentHTML('beforebegin',buttons('family',['Encoder','Causal decoder','Encoder-decoder','Prefix LM']));
 group('family',i=>visibilityMap('comparison',i));
-sec('check','Which architecture would you choose?','Three design problems with feedback',
-`Before choosing an architecture, identify the most important constraint. Can you reuse earlier work? What information must be available when the model makes its prediction?`,
-`<div class="spread"><strong id="progress"></strong><button class="plain" id="restart">Start over</button></div><h3 id="problem"></h3><div class="row" id="answers"></div><output id="feedback" aria-live="polite"></output><button class="primary" id="advance">Next problem</button>`);
+$('glance').querySelector('.prose').insertAdjacentHTML('beforeend',`
+<div class="lab demo" id="check">
+<div class="spread"><strong id="progress"></strong><button class="plain" id="restart">Start over</button></div>
+<h3 id="problem"></h3><div class="row" id="answers"></div>
+<output id="feedback" aria-live="polite"></output><button class="primary" id="advance">Next problem</button>
+</div>`);
 const quiz=[
 ['You need to index a million notices once, then quickly find matches for queries like “The bank is flooded”. Which approach fits?',['Dual encoder','Joint query-document reranker','Autoregressive translation'],0,['Store each notice vector once, then search the index with each new query vector.','A joint reranker must read each notice with the query. Use it after retrieval.','Text generation does not provide the reusable search index.']],
 ['Translate a recording one token at a time. The model must encode the audio once and consult it as it writes.',['Encoder and label head','Language-only prompt without audio','Audio encoder and causal decoder'],2,['A single label cannot express an arbitrary translation.','The system needs the audio evidence.','Cross-attention lets the decoder consult the encoded recording at each step.']],
@@ -1409,7 +1392,6 @@ const order=[];
 for(const ch of $('chapters').querySelectorAll(':scope > details:not(#references)')){
  for(const a of ch.querySelectorAll('a[href^="#ref-"]')){const k=a.getAttribute('href').slice(5);if(!order.includes(k))order.push(k)}
 }
-uses.forEach(u=>{if(!order.includes(u[6]))order.push(u[6])});
 const srcLink=s=>/^\d{4}\.\d{4,5}$/.test(s)?[`https://arxiv.org/abs/${s}`,`arXiv:${s}`]:s.startsWith('10.')?[`https://doi.org/${s}`,`doi:${s}`]:[s,'PDF'];
 $('references').querySelector('.prose').insertAdjacentHTML('beforeend','<ol class="refs">'+order.map(k=>{const [,full,src,note]=R[k],[href,text]=srcLink(src);return `<li id="ref-${k}">${full} <a href="${href}" target="_blank" rel="noopener">${text}</a><span class="note">${note}</span></li>`}).join('')+'</ol>');
 $('references').querySelector('.refs').id='papers';
@@ -1421,5 +1403,9 @@ chapters.forEach(x=>x.addEventListener('toggle',sync));
 function reveal(id){const el=$(id);const d=el?.closest('details');if(d)d.open=true;return el}
 function jump(){if(location.hash.length>1)reveal(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href').length>1)reveal(decodeURIComponent(a.getAttribute('href').slice(1)))});
-window.addEventListener('hashchange',jump);jump();
+window.addEventListener('hashchange',jump);
+window.addEventListener('pageshow',()=>{
+ chapters.forEach(ch=>ch.open=false);
+ sync();
+});
 </script></body></html>
