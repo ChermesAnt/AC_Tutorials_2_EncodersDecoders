@@ -783,7 +783,7 @@ th .cite, footer .cite { font-size: 1em; }
 #promptTokens span{padding:3px 6px;font-size:14px}
 #encBlock,#decBlock{transition:opacity .3s ease-out}
 .prose a.xref{color:var(--cp-link);text-underline-offset:3px}
-.glance{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+.glance{width:100%;border-collapse:collapse;background:var(--cp-surface);font-size:16px;line-height:1.45}
 .glance th,.glance td{padding:10px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--cp-border)}
 .glance thead th{border-top:0;color:var(--cp-text-muted);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .glance tbody th{color:var(--cp-accent);font-weight:650}
@@ -1128,11 +1128,15 @@ let head=0;
 function retrievalMap(before){
  const endpoint=cos=>[cos,Math.sqrt(1-cos*cos)];
  const warning=endpoint(.91),savings=endpoint(.12);
+ const angle=Math.acos(warning[0]),degrees=(angle*180/Math.PI).toFixed(1);
+ const radius=48;
  lessonMap(before,'Which notice best matches the query?','Cosine similarity to the query','Perpendicular to query',
   mapLine([[0,0],[1,0]],'axis')+mapLine([[0,0],warning])+mapLine([[0,0],savings],'alt')+
+  `<path class="curve" d="M${mapX(0)+radius} ${mapY(0)} A${radius} ${radius} 0 0 0 ${mapX(0)+radius*warning[0]} ${mapY(0)-radius*warning[1]}"/>`+
+  mapText(.38*Math.cos(angle/2),.38*Math.sin(angle/2),`${degrees}°`,4)+
   mapDot(...warning)+mapDot(...savings,'other')+mapDot(1,0)+mapText(.96,0,'Query',-10,'end')+
   mapText(.95,warning[1],'River warning',-12,'end')+mapText(.18,savings[1],'Savings rates',5,'start'),
-  'Start at the bottom left. The query points right. The river warning makes a smaller angle with it than the savings notice does. All three vectors have length one, so you can read each score on the horizontal axis.');
+  `The query points right. The river warning makes an angle of about ${degrees}° with the query, smaller than the angle for the savings notice. All three vectors have length one, so you can read each score on the horizontal axis.`);
 }
 function readout(){
  $('headControl').hidden=head!==0;
