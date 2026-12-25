@@ -72,7 +72,8 @@ html[data-theme="light"] {
   --cp-bg: color-mix(in srgb, var(--cp-bg-cool) 72%, var(--cp-surface));
   --cp-bg-light: color-mix(in srgb, var(--cp-bg-cool) 45%, var(--cp-surface));
 }
-/* Colour roles in the panels: receiver (crimson), senders and messages (blue), scores and weights (amber). */
+/* Color roles in the diagrams: the encoder, the senders and their messages are blue, the decoder and the receiver are rose,
+   Attention weights are amber and the best match is green. Violet and gray mark everything else. */
 html {
   --cp-title-ink: CanvasText;
   --role-receiver: var(--cp-accent);
@@ -83,8 +84,22 @@ html {
   --role-weight-fill: var(--cp-warning);
   --role-weight-soft: color-mix(in srgb, var(--cp-warning) 20%, transparent);
   --role-weight-ink: var(--cp-text);
+  --role-sender-text: color-mix(in srgb, var(--cp-link) 85%, var(--cp-text));
+  --role-error: color-mix(in srgb, var(--cp-warning) 78%, var(--cp-text));
+  --role-error-text: color-mix(in srgb, var(--cp-warning) 50%, var(--cp-text));
+  --role-error-soft: color-mix(in srgb, var(--cp-warning) 18%, transparent);
+  --role-good: var(--cp-success);
+  --role-good-text: color-mix(in srgb, var(--cp-success) 65%, var(--cp-text));
+  --role-good-soft: color-mix(in srgb, var(--cp-success) 14%, transparent);
+  --role-pair: color-mix(in srgb, var(--cp-link) 50%, var(--cp-accent));
 }
 html[data-theme="dark"] { --role-weight-ink: var(--cp-surface); }
+.t-blue { --tone: var(--role-sender); --tone-text: var(--role-sender-text); --tone-soft: var(--role-sender-soft); }
+.t-rose { --tone: var(--cp-accent); --tone-text: var(--cp-accent); --tone-soft: var(--cp-highlight); }
+.t-amber { --tone: var(--role-weight-fill); --tone-text: var(--role-error-text); --tone-soft: var(--role-weight-soft); }
+.t-green { --tone: var(--role-good); --tone-text: var(--role-good-text); --tone-soft: var(--role-good-soft); }
+.t-violet { --tone: var(--role-pair); --tone-text: color-mix(in srgb, var(--role-pair) 75%, var(--cp-text)); --tone-soft: color-mix(in srgb, var(--role-pair) 14%, transparent); }
+.t-grey { --tone: var(--cp-text-muted); --tone-text: var(--cp-text-muted); --tone-soft: var(--cp-surface-soft); }
 * { box-sizing: border-box; }
 html { accent-color: var(--cp-accent); }
 body {
@@ -135,12 +150,16 @@ h1 span { color: var(--cp-accent); display: block; text-wrap: balance; }
 .subtle, .note { font-size: 15px; color: var(--cp-text-muted); }
 .scene { margin: auto; width: 100%; max-width: 820px; }
 .scene svg { width: 100%; overflow: visible; stroke: var(--cp-text); stroke-width: 1.45; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.scene .ink { stroke: var(--cp-accent); }
+.scene .ink { stroke: var(--tone, var(--cp-accent)); }
 .paper { fill: var(--cp-bg); }
-.scene .wash { fill: var(--cp-highlight); stroke: none; }
-.scene text { font: 600 18px "Segoe UI", Aptos, Calibri, sans-serif; fill: var(--cp-accent); stroke: none; }
+.scene .wash { fill: var(--tone-soft, var(--cp-highlight)); stroke: none; }
+.scene text { font: 600 18px "Segoe UI", Aptos, Calibri, sans-serif; fill: var(--tone-text, var(--cp-accent)); stroke: none; }
+.scene .dots { fill: var(--tone); stroke: none; }
+.scene .loop { stroke-dasharray: 4 4; stroke-linecap: butt; animation: block-message 1.2s linear infinite; }
+.scene tspan { animation: reveal .3s ease-out both; }
 .scene .trace { stroke-dasharray: 1; animation: draw .38s ease-out both; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes reveal { from { fill-opacity: 0; } to { fill-opacity: 1; } }
 .choice { display: inline-flex; padding: 3px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 13px; gap: 4px; }
 .choice button { min-width: 0; line-height: 1.25; border: none; }
 .choice button:not([aria-pressed="true"]) { background: none; }
@@ -640,33 +659,48 @@ th .cite, footer .cite { font-size: 1em; }
 .demo button{padding:8px 12px}
 .demo input{width:100%;min-width:0}
 .demo button:disabled{opacity:.45;cursor:default}
-.demo output,.result{display:block;background:var(--cp-accent-soft);border-left:3px solid var(--cp-accent);padding:12px 16px;overflow-wrap:anywhere}
+.demo output{display:block;font-family:inherit;font-size:16px;background:var(--cp-surface-soft);border-left:3px solid var(--cp-border-strong);padding:8px 12px;line-height:1.4;overflow-wrap:anywhere}
+.demo output.reply{background:var(--cp-accent-soft);border-color:var(--cp-accent)}
+.demo output.good{background:var(--role-good-soft);border-color:var(--role-good)}
+.demo output.bad{background:var(--role-error-soft);border-color:var(--role-error)}
+.demo output a:not(:hover,:focus-visible){color:color-mix(in srgb,var(--cp-link) 60%,var(--cp-text))}
 .demo code,.equation{font:16px/1.6 Consolas,"Courier New",Courier,monospace;overflow-wrap:anywhere}
 .demo .track{display:block;background:var(--cp-border);height:10px;border-radius:10px;overflow:hidden;margin:6px 0 12px}
-.track i{display:block;background:var(--cp-accent);height:100%}
+.track i{display:block;background:var(--tone,var(--cp-accent));height:100%;border-radius:inherit}
 .mask-table{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
 .mask-axis{font-size:13px;font-weight:600;color:var(--cp-text-muted);text-align:center}
 .mask-senders{grid-column:2}
-.mask-receivers{grid-column:1;grid-row:2;writing-mode:vertical-rl;transform:rotate(180deg)}
+.mask-receivers{grid-column:1;grid-row:2;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--cp-accent)}
 .mask-table .matrixGrid{grid-column:2;grid-row:2}
-.matrixGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:center;text-align:center;font-size:14px}
-.matrixGrid button{padding:4px 0;font-size:14px}
+.matrixGrid{display:grid;grid-template-columns:minmax(max-content,1fr) repeat(4,minmax(0,1fr));gap:4px;align-items:center;text-align:center;font-size:14px}
+.matrixGrid button{padding:4px;font-size:14px}
 .matrixGrid b{padding:9px 0;border-radius:6px;background:var(--cp-surface-soft);font-weight:400}
-.matrixGrid .permit{background:var(--cp-highlight);color:var(--cp-accent)}
-.matrixGrid .focusRow{background:var(--cp-accent);color:var(--cp-accent-fg)}
-.scene .neutral{fill:var(--cp-text);font-size:16px}
+.matrixGrid > span,.mask-senders{color:var(--role-sender-text)}
+.matrixGrid .permit{background:var(--role-sender-soft);color:var(--role-sender-text)}
+.matrixGrid .focusRow{background:var(--role-sender);color:var(--cp-accent-fg)}
+.scene .neutral{fill:var(--tone-text,var(--cp-text));font-size:16px}
 .scene .subtle{text-align:center;margin:12px auto;min-height:3.1em}
 .scene .choice{max-width:100%}
 .scene button{padding-inline:12px}
 .demo .tokens{display:flex;gap:6px;flex-wrap:wrap}
-#headTokens.tagged{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));text-align:center}
-#headTokens.tagged span{display:grid;gap:6px;padding:10px 4px}
-#headTokens.tagged small{border-top:1px solid var(--cp-border);padding-top:6px;font-size:14px;font-weight:600}
-.tokens span{padding:6px 10px;background:var(--cp-surface-soft);border:1px solid var(--cp-border);border-radius:8px}
-.tokens .hot{border-color:var(--cp-accent);color:var(--cp-accent);background:var(--cp-highlight)}
-.demo .stackBox{padding:12px;border:1px solid var(--cp-border);text-align:center;border-radius:10px}
-.demo .stackBox strong{color:var(--cp-accent)}
-.demo .stackBox+.stackBox{margin-top:8px}
+#messageRow{gap:8px 16px}
+:is(#phrase,#headTokens,#prefix,#french) span{padding:4px 7px}
+#headTokens.tagged{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+#headTokens.tagged span{display:grid;justify-items:center;gap:4px;padding:10px 4px;font-weight:600}
+#headTokens.tagged small{font-size:14px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--cp-text-muted)}
+#headTokens.tagged .flow-arrow{width:18px;height:18px;transform:rotate(90deg)}
+#headTokens.tagged strong{font-weight:700;color:var(--tone-text)}
+#headControl:not([hidden]){display:grid;gap:4px;justify-items:start}
+#pooledScores{font-variant-numeric:tabular-nums;line-height:1.45}
+@container (max-width:450px){#headTokens.tagged{grid-template-columns:1fr 1fr}}
+.tokens span{padding:6px 10px;background:var(--tone-soft,var(--cp-surface-soft));border:1px solid var(--cp-border);border-radius:8px}
+.tokens [class*="t-"]{border-color:color-mix(in srgb,var(--tone) 45%,transparent)}
+.tokens .hot{border-color:var(--tone);color:var(--tone-text);box-shadow:inset 0 0 0 1px var(--tone)}
+.tokens .off{color:var(--cp-text-muted);background:none;border-style:dashed}
+.demo .stackBox{padding:8px 12px;border:1px solid var(--cp-border);border-radius:10px;font-size:15px;line-height:1.4}
+.demo .stackBox.t-green{border-color:var(--tone);background:var(--tone-soft)}
+.demo .stackBox strong{color:var(--tone-text)}
+.demo .stackBox+.stackBox{margin-top:6px}
 #architecture .lab{grid-template-columns:minmax(0,1fr)}
 #blockFlow{width:min(100%,440px);min-width:0;justify-self:center;text-align:center;font-size:15px;line-height:1.25}
 #blockFlow .unit{border:1px solid var(--cp-border);border-radius:16px;padding:10px 8px 14px;margin:0;min-width:0;--rail:clamp(16px,7%,28px)}
@@ -683,15 +717,15 @@ th .cite, footer .cite { font-size: 1em; }
 #blockFlow .operation{padding:8px 4px;background:var(--cp-surface-soft);font-weight:650}
 #blockFlow .attention{background:var(--cp-accent-soft);border-color:var(--cp-accent);color:var(--cp-accent)}
 #blockFlow .sum{padding:5px 2px;font-size:14px}
-#blockFlow .equation{display:block;margin-top:3px;font-size:15px;font-weight:400}
+#blockFlow .equation{display:block;padding:3px 4px;background:none;font-size:15px;font-weight:400}
 #blockFlow .equation i{font-size:inherit}
 #blockFlow .sum .flow-arrow,#blockFlow .source .flow-arrow{width:16px;height:16px;margin:0 4px}
 #blockFlow .down .flow-arrow{display:block;margin:auto;transform:rotate(90deg)}
 .block-path{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}
 #blockToken{justify-content:center;margin:8px 0 12px;gap:4px}
 #blockToken button{padding:6px 8px;min-width:0}
-#blockFlow .block-detail{overflow-x:auto;margin:8px 0;background:var(--cp-surface);border-radius:6px}
-#blockFlow .block-detail svg{width:100%;min-width:280px;font:13px "Segoe UI",Aptos,Calibri,sans-serif}
+#blockFlow .block-detail{margin:6px 0;background:var(--cp-surface);border-radius:6px}
+#blockFlow .block-detail svg{display:block;width:100%;max-width:324px;margin:auto;font:13px "Segoe UI",Aptos,Calibri,sans-serif}
 #blockFlow .block-detail text{fill:var(--cp-text);font-weight:400}
 #blockFlow .block-detail .symbol{font-family:"Cambria Math",Cambria,serif;font-size:16px}
 #blockFlow .block-detail .sender{fill:var(--cp-link)}
@@ -706,7 +740,7 @@ th .cite, footer .cite { font-size: 1em; }
  #blockFlow .message-route,#blockFlow .coordinate-route{animation:none}
 }
 .block-path{font-size:14px;line-height:1.35;text-align:center}
-.block-path strong{min-width:0;overflow-wrap:anywhere;background:var(--cp-accent-soft);color:var(--cp-accent);padding:6px 8px;border-radius:8px}
+.block-path strong{min-width:0;overflow-wrap:anywhere;background:color-mix(in srgb,var(--tone) 12%,var(--cp-surface));color:var(--tone-text);padding:6px 8px;border-radius:8px}
 @media(max-width:480px){
  .block-path{flex-direction:column;gap:2px}
  .block-path .flow-arrow{transform:rotate(90deg)}
@@ -718,34 +752,55 @@ th .cite, footer .cite { font-size: 1em; }
 .demo > *{margin-top:0}
 .lesson-map{width:100%;min-width:0;margin:0;display:grid;justify-items:center;gap:6px}
 .lesson-map svg{display:block;width:100%;max-width:400px;fill:var(--cp-text);font:13px "Segoe UI",Aptos,Calibri,sans-serif}
-.lesson-map figcaption{width:100%;max-width:60ch;line-height:1.45}
+.lesson-map figcaption{width:100%;max-width:60ch;line-height:1.45;text-wrap:pretty}
 #encoder-maskNoteMap figcaption,#decoder-maskNoteMap figcaption{max-width:none}
 .lesson-map .grid{stroke:var(--cp-border);fill:none}
 .lesson-map .axis{stroke:var(--cp-border-strong);fill:none}
-.lesson-map .curve,.lesson-map .alt,.lesson-map .guide{stroke:var(--cp-accent);stroke-width:2.2;fill:none;stroke-linecap:round}
-.lesson-map .alt{stroke:var(--cp-text-muted);stroke-dasharray:5 4}
-.lesson-map .guide{stroke-width:1.2;stroke-dasharray:3 3}
-.lesson-map .spot{fill:var(--cp-accent);stroke:var(--cp-surface);stroke-width:1.5}
-.lesson-map .other{fill:var(--cp-surface);stroke:var(--cp-text-muted);stroke-width:1.6}
-.lesson-map .shade{fill:var(--cp-highlight)}
-.lesson-map .label{paint-order:stroke;stroke:var(--cp-surface);stroke-width:3px;font-weight:600}
-.lesson-map .tick{fill:var(--cp-text-muted);font-size:12px}
+.lesson-map .curve,.lesson-map .alt,.lesson-map .guide{stroke:var(--tone,var(--cp-accent));stroke-width:2.2;fill:none;stroke-linecap:round}
+.lesson-map .alt{stroke:var(--tone,var(--cp-text-muted));stroke-dasharray:5 4}
+.lesson-map .guide{stroke-width:2.6;stroke-dasharray:.1 6}
+.lesson-map .weight{fill:none;stroke:var(--role-weight-fill);stroke-dasharray:5 3;animation:block-message .8s linear infinite}
+.lesson-map .message,#bankMap .message{fill:none;stroke:var(--role-sender);stroke-width:1.6;stroke-dasharray:4 4;animation:block-message .8s linear infinite}
+.lesson-map .spot{fill:var(--tone,var(--cp-accent));stroke:var(--cp-surface);stroke-width:1.5}
+.lesson-map .other{fill:var(--cp-surface);stroke:var(--tone,var(--cp-text-muted));stroke-width:1.6}
+.lesson-map .shade{fill:var(--tone-soft,var(--cp-highlight))}
+.lesson-map .focus{fill:none;stroke:var(--cp-text);stroke-width:1.4}
+.lesson-map .label{fill:var(--tone-text,var(--cp-text));paint-order:stroke;stroke:var(--cp-surface);stroke-width:3px;font-weight:600}
+.lesson-map .tick{fill:var(--tone-text,var(--cp-text-muted));font-size:12px}
+#introEndMap svg{max-width:350px}
+#introEndMap figcaption{max-width:none}
+#lastWordRow{justify-content:center;gap:10px;font-size:17px;font-weight:600}
 .lesson-map .moving{transition:transform .28s ease-out}
-.lesson-map h3{font-size:17px;margin:0}
+.lesson-map h3{font-size:17px;margin:0;text-align:center}
 #check .lesson-map{margin-block:12px}
+#answers button{position:relative}
+#answers .right{opacity:1;background:var(--role-good-soft);border-color:var(--role-good);color:var(--role-good-text)}
+#answers .wrong{opacity:1;background:var(--role-error-soft);border-color:var(--role-error);color:var(--role-error-text)}
+#answers :is(.right,.wrong)::after{position:absolute;top:-7px;right:-7px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;color:var(--cp-surface);font-size:11px;font-weight:700;line-height:1}
+#answers .right::after{content:"✓";content:"✓" / "right answer";background:var(--role-good-text)}
+#answers .wrong::after{content:"✕";content:"✕" / "wrong answer";background:var(--role-error-text)}
 #glance .lesson > .lab{gap:8px;padding-block:14px}
 #family{justify-content:center;gap:6px}
 #family button{padding:6px 9px}
 #familyEndMap svg{max-width:360px}
 #familyEndMap .tick{font-size:14px}
 #familyEndMap figcaption{max-width:none}
-:is(#block,#decoder,#generate,#bridge) .lab{container-type:inline-size;gap:8px;padding-block:14px}
-:is(#block,#decoder,#generate,#bridge) .lab output{padding:8px 12px;line-height:1.4}
+:is(#architecture,#block,#classify,#decoder,#generate,#bridge) .lab{container-type:inline-size;gap:8px;padding-block:14px}
 .generation-layout{display:grid;align-items:center;gap:12px}
 .generation-controls{display:grid;gap:8px;min-width:0}
-:is(#generate,#bridge) .row{gap:6px}
-:is(#generate,#bridge) button{padding:6px 9px}
-:is(#dist,#memory) .track{height:8px;margin:3px 0 6px}
+:is(#generate,#bridge) .row,#head,#message{gap:6px}
+:is(#classify,#generate,#bridge) button{padding:6px 9px}
+:is(#memory,#headBars) .track{height:8px;margin:3px 0 6px}
+#memory .spread span{color:var(--role-sender-text)}
+/* Room for three options and a two-line note, so the buttons stay put as the options change. */
+#picks{display:grid;gap:6px;align-content:start;min-height:132px}
+#genNote{min-height:calc(2.8em + 16px)}
+#temperatureChartMap svg{overflow:visible}
+#picks button{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;align-items:center;gap:8px;text-align:left}
+#picks span:first-child{color:var(--tone-text)}
+#picks .track{height:8px;margin:0}
+#picks strong{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.generation-layout:not(:has(.lesson-map)){grid-template-columns:minmax(0,1fr)}
 .generation-layout .lesson-map svg{max-width:340px}
 .generation-layout figcaption{max-width:none}
 @container (min-width:580px){
@@ -762,7 +817,6 @@ th .cite, footer .cite { font-size: 1em; }
 #bankMap{max-width:260px}
 #block .bank-layout button{padding:5px 8px;min-height:34px}
 #block .bank-layout .row{gap:5px}
-#phrase span{padding:4px 7px}
 @container (min-width:580px){
  .bank-layout{grid-template-columns:minmax(0,1fr) minmax(250px,46%)}
  #bankMap{grid-column:2;grid-row:1/4}
@@ -771,16 +825,28 @@ th .cite, footer .cite { font-size: 1em; }
 }
 #bankMap .bank-motion{transition:transform .45s ease-in-out}
 #bankMap .clues{fill:var(--cp-text-muted);font-size:13px}
-#bankMap .selected{fill:var(--cp-accent);font-weight:650}
+#bankMap .selected{fill:var(--role-sender);font-weight:650}
+#bankMap .selected text{fill:var(--role-sender-text)}
 #mapReferences.pooling > :not(.selected){display:none}
-#bankMap .pool-line{stroke:var(--cp-border-strong);stroke-dasharray:3 3}
-#bankMap .mean{animation:arrive .3s ease-out both}
-#layerNote{font-family:inherit}
-#layerNote strong{color:var(--cp-accent)}
+#bankMap .pool-line{stroke:var(--role-pair);stroke-width:1.2;stroke-dasharray:3 3}
+#bankMap .mean{fill:var(--role-pair);animation:arrive .3s ease-out both}
+.demo strong[class^="t-"]{color:var(--tone-text)}
 #prompts .lab{gap:8px;padding-block:14px}
 #prompts .lab h3:not(:first-child){margin-top:8px}
-#prompts .lab output{padding:8px 12px;line-height:1.4}
-#promptTokens span{padding:3px 6px;font-size:14px}
+#prompts .spread{flex-wrap:wrap;gap:4px 12px}
+#prompts .spread .row{gap:6px}
+#prompts .spread button{padding:6px 9px}
+.demo .part{padding:6px 12px;border-left:3px solid var(--tone);background:var(--tone-soft);font-size:16px;line-height:1.4}
+#promptTokens{gap:4px}
+#promptTokens span{padding:2px 6px;font-size:14px;color:var(--tone-text);background:none}
+#promptTokens .kept{background:color-mix(in srgb,var(--tone) 14%,transparent)}
+#promptTokens .newest{border:1px dashed var(--tone)}
+#budget{position:relative;display:grid;grid-template-columns:repeat(64,minmax(0,1fr));padding-block:6px;margin-top:4px}
+#budget i{height:14px;margin-inline:.5px;border-radius:2px;background:var(--tone)}
+#budget .later{background:var(--tone-soft);box-shadow:inset 0 0 0 1px var(--tone)}
+#budget .free{background:var(--cp-border);opacity:.6}
+#budget b{position:absolute;inset:0 auto 0 -2px;box-sizing:content-box;border:2px solid var(--cp-text-muted);border-radius:6px;transition:width .2s ease-out}
+.demo #contextSize{display:block;width:calc(75% + 16px);margin:2px 0 0 calc(25% - 8px)}
 #encBlock,#decBlock{transition:opacity .3s ease-out}
 .prose a.xref{color:var(--cp-link);text-underline-offset:3px}
 .glance{width:100%;border-collapse:collapse;background:var(--cp-surface);font-size:16px;line-height:1.45}
@@ -794,7 +860,8 @@ th .cite, footer .cite { font-size: 1em; }
  .scene text{font-size:22px}
  .scene .neutral{font-size:20px}
  .demo button{font-size:14px;padding:7px}
- .matrixGrid button{padding:2px}
+ .demo .part{padding-block:4px}
+ .matrixGrid button{padding:2px 4px}
  .matrixGrid{font-size:12px}
  .demo{padding:12px}
 }
@@ -832,15 +899,15 @@ th .cite, footer .cite { font-size: 1em; }
 <svg viewBox="0 0 520 250" role="img" aria-labelledby="diagramTitle" aria-describedby="maskDescription">
 <title id="diagramTitle">Follow the message through the model</title>
 <desc id="maskDescription">Each row of a 4 by 4 self-Attention mask belongs to a receiver; each column belongs to a sender. A filled dot allows a message from that sender to that receiver. All encoder dots are filled because every receiver can receive from all four senders. In the decoder, filled dots on and below the diagonal allow messages only from the receiver itself and earlier senders. Hollow circles mark blocked future senders.</desc>
-<defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" class="ink"/></marker></defs>
+<defs><marker id="arrow-blue" class="t-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" class="ink"/></marker><marker id="arrow-rose" class="t-rose" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" class="ink"/></marker></defs>
 <g text-anchor="middle"><text x="260" y="26" class="neutral">The bank is flooded</text>
-<g id="encBlock"><rect x="34" y="82" width="188" height="84" rx="12" class="wash"/><rect x="34" y="82" width="188" height="84" rx="12"/>
-<g transform="translate(110 94)" fill="var(--cp-accent)" stroke="none">
+<g id="encBlock" class="t-blue"><rect x="34" y="82" width="188" height="84" rx="12" class="wash"/><rect x="34" y="82" width="188" height="84" rx="12" class="ink"/>
+<g transform="translate(110 94)" class="dots">
   <g id="fullMaskRow"><circle r="4"/><circle cx="12" r="4"/><circle cx="24" r="4"/><circle cx="36" r="4"/></g>
   <use href="#fullMaskRow" y="12"/><use href="#fullMaskRow" y="24"/><use href="#fullMaskRow" y="36"/>
 </g><text x="128" y="156">Encoder</text></g>
-<g id="decBlock"><rect x="298" y="82" width="188" height="84" rx="12" class="wash"/><rect x="298" y="82" width="188" height="84" rx="12"/>
-<g transform="translate(374 94)" fill="var(--cp-accent)" stroke="none">
+<g id="decBlock" class="t-rose"><rect x="298" y="82" width="188" height="84" rx="12" class="wash"/><rect x="298" y="82" width="188" height="84" rx="12" class="ink"/>
+<g transform="translate(374 94)" class="dots">
   <circle r="4"/>
   <circle cy="12" r="4"/><circle cx="12" cy="12" r="4"/>
   <circle cy="24" r="4"/><circle cx="12" cy="24" r="4"/><circle cx="24" cy="24" r="4"/>
@@ -865,9 +932,15 @@ function group(id,fn){
 }
 group('mode',i=>{
  $('encBlock').style.opacity=i===1?.2:1;$('decBlock').style.opacity=i===0?.2:1;
- const paths=[['M260 38V56H128V76','M128 168V191H260V207'],['M260 38V56H392V76','M392 168V191H260V207'],['M260 38V56H128V76','M223 124H293','M392 168V191H260V207']][i];
- $('routes').innerHTML=paths.map(d=>`<path class="ink trace" pathLength="1" marker-end="url(#arrowhead)" d="${d}"/>`).join('')+(i===2?'<text class="neutral" x="260" y="110">states</text><text class="neutral" x="392" y="58">La …</text><path class="ink" d="M392 63V77" marker-end="url(#arrowhead)"/>':'');
- $('outcome').textContent=['Topic: flood report','… after heavy rain.','La rive est inondée.'][i];
+ const route=(tone,d)=>`<path class="ink trace t-${tone}" pathLength="1" marker-end="url(#arrow-${tone})" d="${d}"/>`;
+ const loop=d=>`<path class="ink loop t-rose" marker-end="url(#arrow-rose)" d="${d}"/>`;
+ const read=route('blue','M260 38V56H128V76'),write=route('rose','M392 168V191H260V207');
+ $('routes').innerHTML=[
+  read+route('blue','M128 168V191H260V207'),
+  route('rose','M260 38V56H392V76')+write+loop('M368 225H506V20H362'),
+  read+route('blue','M223 124H293')+write+loop('M368 225H506V52H392V76')+'<text class="neutral t-blue" x="258" y="110">states</text><text class="neutral t-rose" x="449" y="43">La …</text>'][i];
+ $('outcome').setAttribute('class',i?'t-rose':'t-blue');
+ $('outcome').innerHTML=[['Topic: flood report'],['…','after','heavy','rain.'],['La','rive','est','inondée.']][i].map((word,j)=>`<tspan style="animation-delay:${.3+.3*j}s">${word}</tspan>`).join(' ');
  $('caption').textContent=['The encoder reads all four words. A classifier uses the result to choose one label.','The decoder predicts one token, adds it to the text and repeats.','The encoder reads the English sentence once. The decoder uses the encoder’s output and the French it has written so far to predict each new token.'][i]
 });
 const sec=(id,title,subtitle,body,lab)=>{
@@ -877,8 +950,11 @@ const sec=(id,title,subtitle,body,lab)=>{
 const buttons=(id,labels)=>`<div class="row" id="${id}">${labels.map(x=>`<button>${x}</button>`).join('')}</div>`;
 const slider=(id,label,min,max,val,step=1)=>`<label for="${id}">${label} <strong id="${id}Value"></strong></label><input type="range" id="${id}" min="${min}" max="${max}" value="${val}" step="${step}">`;
 function bind(id,fn){const run=()=>{$(id+'Value').textContent=$(id).value;fn(+$(id).value)};$(id).oninput=run;run()}
-function bars(id,labels,weights){$(id).innerHTML=labels.map((x,i)=>`<div class="spread"><span>${x}</span><strong>${(100*weights[i]).toFixed(1)}%</strong></div><span class="track"><i style="width:${100*weights[i]}%"></i></span>`).join('')}
-const tokens=(arr,hot)=>arr.map((t,i)=>`<span class="${hot.includes(i)?'hot':''}">${t}</span>`).join('');
+function bars(id,labels,weights,tones=[]){$(id).innerHTML=labels.map((x,i)=>`<div class="spread"><span>${x}</span><strong>${(100*weights[i]).toFixed(1)}%</strong></div><span class="track t-${tones[i]||'rose'}"><i style="width:${100*weights[i]}%"></i></span>`).join('')}
+// Highlight some tokens in one tone, or in a tone chosen for each position.
+const tokens=(arr,hot,tone='rose')=>arr.map((t,i)=>`<span${hot.includes(i)?` class="hot t-${typeof tone==='string'?tone:tone(i)}"`:''}>${t}</span>`).join('');
+const tint=(tone,art)=>`<g class="t-${tone}">${art}</g>`;
+const mood=(id,kind='')=>{$(id).className=kind};
 const softmax=a=>{const v=a.map(x=>Math.exp(x-Math.max(...a)));return v.map(x=>x/v.reduce((s,t)=>s+t,0))};
 // Use unit coordinates with the origin at bottom left. Tick labels give each lesson its own units.
 const mapX=x=>72+208*x,mapY=y=>232-208*y;
@@ -895,20 +971,20 @@ function lessonMap(before,title,xTitle,yTitle,art,caption,xTicks=unitTicks,yTick
   $(before).before(fig);
   fig.innerHTML=`<h3></h3><svg role="img"><g></g><g class="moving"><circle class="shade" r="11"/><circle class="spot" r="5.5"/></g></svg><figcaption class="note"></figcaption>`;
  }
- const [heading,svg,note]=fig.children;
- const viewTop=mapY(top)-34;
+ const [heading,svg,note]=['h3','svg','figcaption'].map(part=>fig.querySelector(part));
+ const viewTop=mapY(top)-28;
  svg.setAttribute('viewBox',`-14 ${viewTop} 356 ${288-viewTop}`);
  heading.textContent=title;
  note.textContent=caption;
  svg.setAttribute('aria-label',`${title}${title.endsWith('?')?'':'.'} Horizontal axis: ${xTitle}. ${yTitle?'Vertical axis: '+yTitle+'. ':''}${caption}`);
  svg.firstElementChild.innerHTML=`
-  ${xTicks.map(([x,label])=>mapLine([[x,0],[x,top]],'grid')+`<text class="tick" x="${mapX(x)}" y="255" text-anchor="middle">${label}</text>`).join('')}
-  ${yTicks.map(([y,label])=>mapLine([[0,y],[1,y]],'grid')+`<text class="tick" x="62" y="${mapY(y)+4}" text-anchor="end">${label}</text>`).join('')}
+  ${xTicks.map(([x,label,tone])=>mapLine([[x,0],[x,top]],'grid')+`<text class="tick t-${tone}" x="${mapX(x)}" y="255" text-anchor="middle">${label}</text>`).join('')}
+  ${yTicks.map(([y,label,tone])=>mapLine([[0,y],[1,y]],'grid')+`<text class="tick t-${tone}" x="62" y="${mapY(y)+4}" text-anchor="end">${label}</text>`).join('')}
   ${mapLine([[0,top],[0,0],[1,0]],'axis')}
   <g text-anchor="middle" font-weight="600"><text x="176" y="278">${xTitle}</text><text transform="translate(13 ${mapY(top/2)}) rotate(-90)">${yTitle}</text></g>${art}`;
  const dot=svg.lastElementChild;
  dot.style.display=marker?'':'none';
- if(marker)dot.style.transform=`translate(${mapX(marker[0])}px,${mapY(marker[1])}px)`;
+ if(marker){dot.style.transform=`translate(${mapX(marker[0])}px,${mapY(marker[1])}px)`;dot.setAttribute('class','moving t-'+(marker[2]||'rose'))}
 }
 const R={
 vaswani:['Vaswani et al., 2017','Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). <cite>Attention is all you need.</cite> NeurIPS.','1706.03762','The original transformer paired an encoder with a decoder for translation. It used multi-head scaled dot-product Attention, causal masking in the decoder and cross-Attention to the encoder. Layer normalization followed each residual addition.'],
@@ -948,13 +1024,22 @@ const cite=(...ks)=>ks.length===1?`<a class="cite" href="#ref-${ks[0]}">(${R[ks[
 sec('introduction','Introduction','A reader, a writer or both?',
 `Think of an <dfn>encoder</dfn> as a reader that makes sense of a sentence and a <dfn>decoder</dfn> as a writer that predicts what comes next.|
 In <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/" target="_blank" rel="noopener">Tutorial 1</a>, “river” or “savings” came before “bank”. Now compare “The bank is flooded” with “The bank is profitable”. Can the last word change the vector for “bank”?|
-In a bidirectional encoder, yes. In a causal decoder, no. Even when the decoder receives the whole sentence, the position of “bank” can read only “The bank”. The last position, however, can read all four words.|
+In a bidirectional encoder, yes. In a causal decoder, no. Even when the decoder receives the whole sentence, the position of “bank” can read only “The bank”. The last position, however, can read all four words. Change the last word in the map and watch which “bank” moves. The coordinates are illustrative, and each reading is likely rather than certain: a bank building can flood too.|
+We use the same colors throughout. Blue marks the encoder and the tokens that send messages. Rose marks the decoder, the token that receives them and any text the model writes.|
 Try Classify, Continue and Translate in the <a class="xref" href="#task-diagram">opening diagram</a>. Each task uses a different combination of the same building blocks. Let’s <a class="xref" href="#architecture">look inside one block</a> to see how it updates a token’s vector.`,
-`<template id="introEnd"></template>`);
-lessonMap('introEnd','One word, two possible readings','Water','Finance',
- mapLine([[.2,.8],[.5,.5]])+mapLine([[.5,.5],[.8,.2]],'alt')+
- mapDot(.5,.5,'other')+mapText(.5,.5,'bank')+mapDot(.2,.8)+mapText(.2,.8,'financial bank')+mapDot(.8,.2)+mapText(.8,.2,'riverbank'),
- 'From “bank”, follow “profitable” toward finance or “flooded” toward water. These are possible readings, not certainties: a bank building can flood too. The coordinates are illustrative.');
+`<div class="row" id="lastWordRow">The bank is <div class="choice" id="lastWord"><button>flooded</button><button>profitable</button></div></div><template id="introEnd"></template>`);
+group('lastWord',i=>{
+ const clue=[[1,0],[0,1]][i],[x,y]=[[.8,.2],[.2,.8]][i],word=['flooded','profitable'][i];
+ lessonMap('introEnd','One word, two possible readings','Water','Finance',
+  mapLine([[.5,.5],[x,y]],'alt')+
+  tint('blue',mapLine([clue,[x,y]],'message')+mapDot(...clue)+(i?mapText(0,1,word,-13,'start'):mapText(1.045,0,word,4,'start'))+
+   mapText(x+.02,y,'Encoder:',-26,'start')+mapText(x+.02,y,['riverbank','financial bank'][i],-11,'start'))+
+  tint('rose',mapDot(.5,.5,'spot',5.5)+mapText(.545,.5,'Decoder: bank',-8,'start')),
+  `The encoder’s “bank” reads “${word}” and moves toward ${['water','finance'][i]}. The decoder’s “bank” can’t see the last word, so it stays put.`,
+  unitTicks,unitTicks,[x,y,'blue'])
+});
+$('introEndMap').querySelector('h3').className='visually-hidden';
+$('introEndMap').prepend($('lastWordRow'));
 const flowArrow='<svg class="flow-arrow" aria-hidden="true" viewBox="0 0 22 22" fill="none"><path d="M1 11H18M13 6L19 11 13 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const words=['The','bank','is','flooded'];
 sec('architecture','The transformer block','How Attention fits into the network',
@@ -991,25 +1076,25 @@ const chooseBlockToken=group('blockToken',i=>{
  $('blockInput').innerHTML=`Four token vectors in <i>X</i><span class="equation">Follow ${xi}: “${words[i]}” (position ${i}, counting from 0)</span>`;
  $('blockOutput').innerHTML=`Updated vector ${yi} for “${words[i]}”<span class="source">All four tokens get updated vectors, ready for the next block.</span>`;
  const senders=words.map((word,j)=>{
-  const y=30+32*j;
-  return `<path class="message-route" d="M176 ${y+9}C218 ${y+9} 226 87 268 87"/>
-   <text x="54" y="${y+14}" text-anchor="end" class="${i===j?'receiver':'sender'}">${word}</text>
-   ${blockSymbol('x',j,78,y+13,i===j?'receiver':'sender')}${blockCells(102,y,i===j)}`;
+  const y=24+27*j;
+  return `<path class="message-route" d="M154 ${y+9}C188 ${y+9} 194 73 220 73"/>
+   <text x="48" y="${y+14}" text-anchor="end" class="${i===j?'receiver':'sender'}">${word}</text>
+   ${blockSymbol('x',j,64,y+13,i===j?'receiver':'sender')}${blockCells(80,y,i===j)}`;
  }).join('');
- $('blockAttention').innerHTML=`<svg viewBox="0 0 350 166" role="img" aria-labelledby="blockAttentionTitle blockAttentionDesc">
+ $('blockAttention').innerHTML=`<svg viewBox="-4 0 314 128" role="img" aria-labelledby="blockAttentionTitle blockAttentionDesc">
   <title id="blockAttentionTitle">Attention mixes messages across token vectors</title>
   <desc id="blockAttentionDesc">All four input vectors are senders. The selected receiver is “${words[i]}” at position ${i}. Projected messages from all senders contribute to its Attention update a ${i}.</desc>
-  <text x="135" y="16" text-anchor="middle">Senders</text><text x="286" y="16" text-anchor="middle">Receiver update</text>
-  ${senders}${blockSymbol('a',i,302,70,'receiver')}${blockCells(268,78,true)}
-  <text x="259" y="150" text-anchor="middle">Project, then mix</text></svg>`;
- const inputX=[151,175,199],hiddenX=[127,151,175,199,223];
- const connections=inputX.map(x=>hiddenX.map(h=>`<path class="coordinate-route" d="M${x} 26L${h} 80M${h} 98L${x} 152"/>`).join('')).join('');
- $('blockFeedForward').innerHTML=`<svg viewBox="0 0 350 178" role="img" aria-labelledby="blockFfnTitle blockFfnDesc">
+  <text x="114" y="14" text-anchor="middle">Senders</text><text x="256" y="14" text-anchor="middle">Receiver update</text>
+  ${senders}${blockSymbol('a',i,256,56,'receiver')}${blockCells(222,64,true)}
+  <text x="256" y="104" text-anchor="middle">Project, then mix</text></svg>`;
+ const inputX=[129,153,177],hiddenX=[105,129,153,177,201];
+ const connections=inputX.map(x=>hiddenX.map(h=>`<path class="coordinate-route" d="M${x} 22L${h} 62M${h} 80L${x} 120"/>`).join('')).join('');
+ $('blockFeedForward').innerHTML=`<svg viewBox="-4 0 314 142" role="img" aria-labelledby="blockFfnTitle blockFfnDesc">
   <title id="blockFfnTitle">The feed-forward network combines coordinates within one token vector</title>
   <desc id="blockFfnDesc">Only the coordinates of h ${i}, the contextual vector for “${words[i]}”, enter this calculation. A linear layer expands them, ReLU acts on each hidden coordinate, then another linear layer projects back to f ${i}. No other token vector is an input.</desc>
-  ${connections}${blockCells(141,8,true)}${blockCells(117,80,true,5)}${blockCells(141,152,true)}
-  ${blockSymbol('h',i,96,21,'receiver')}<text x="96" y="93" text-anchor="middle">ReLU</text>${blockSymbol('f',i,96,165,'receiver')}
-  <text x="242" y="57">Expand</text><text x="242" y="129">Project back</text></svg>`;
+  ${connections}${blockCells(119,4,true)}${blockCells(95,62,true,5)}${blockCells(119,120,true)}
+  ${blockSymbol('h',i,74,17,'receiver')}<text x="74" y="75" text-anchor="middle">ReLU</text>${blockSymbol('f',i,74,133,'receiver')}
+  <text x="214" y="46">Expand</text><text x="214" y="104">Project back</text></svg>`;
  $('blockCaption').textContent=`For “${words[i]}” (i = ${i}), Attention draws on all four tokens. The feed-forward network reads only the resulting vector for “${words[i]}”.`;
 });
 chooseBlockToken(1);
@@ -1019,13 +1104,13 @@ function attentionMask(id,causal){
  const sees=(r,c)=>!causal||c<=r;
  function matrix(){
  const visible=words.map((_,i)=>sees(row,i));
- const positions=words.map((w,i)=>[i/3,w]);
+ const positions=words.map((w,i)=>[i/3,w,i===row?'rose':'']);
  const senderY=.4;
- const paths=visible.map((ok,i)=>(ok?mapLine([[i/3,senderY],[row/3,0]],'guide'):'')+mapDot(i/3,senderY,ok?'spot':'other')).join('');
+ const paths=visible.map((ok,i)=>ok?mapLine([[i/3,senderY],[row/3,0]],'message')+tint('blue',mapDot(i/3,senderY)):mapDot(i/3,senderY,'other')).join('');
  lessonMap(id+'Note','Which senders can reach this receiver?','Position in the sentence','',
-  paths+mapText(row/3,0,words[row],-14),
+  paths,
   `Lines show allowed connections, not weights.${visible.includes(false)?' Empty circles mark blocked senders.':''}`,
-  positions,[[0,'Receiver'],[senderY,'Senders']],[row/3,0],senderY);
+  positions,[[0,'Receiver','rose'],[senderY,'Senders','blue']],[row/3,0],senderY);
  $(id).innerHTML='<span></span>'+words.map(w=>`<span>${w}</span>`).join('')+words.map((w,r)=>`<button aria-label="Receiver: ${w}" aria-pressed="${row===r}">${w}</button>`+words.map((s,c)=>{const ok=sees(r,c);return `<b aria-label="Receiver ${w} ${ok?'can':'cannot'} receive a message from sender ${s}" class="${ok?(r===row?'focusRow':'permit'):''}">${ok?'●':'×'}</b>`}).join('')).join('');
  $(id).querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{row=i;matrix();$(id).querySelectorAll('button')[i].focus({preventScroll:true})});
  $(id+'Note').textContent=!causal?`“${words[row]}” can receive messages from all four words.`:
@@ -1036,7 +1121,7 @@ function attentionMask(id,causal){
 }
 sec('block','The encoder: how it reads a sentence','How context changes a token’s vector',
 `The mask tells us which messages can reach “bank”. What difference do they make to its vector?|
-${blockPath('Bidirectional self-Attention','Feed-forward network')}In <a class="xref" href="#bank-map-title">Diagram B</a>, switch between <strong>Flood report</strong> and <strong>Financial news</strong> at each step. When does the point for “bank” first differ between the two sentences?|
+${blockPath('blue','Bidirectional self-Attention','Feed-forward network')}In <a class="xref" href="#bank-map-title">Diagram B</a>, switch between <strong>Flood report</strong> and <strong>Financial news</strong> at each step. When does the point for “bank” first differ between the two sentences?|
 <strong>1. Embed.</strong> A word can span several tokens ${cite('sennrich')}. Here we use one per word and omit the period. In both sentences, “bank” starts with the same <dfn>embedding</dfn> at the same position.|
 <strong>2. Self-Attention.</strong> Now the vectors for “bank” diverge. The heads mix messages from across the sentence, including the clue from “flooded” or “profitable” ${cite('vaswani')}.|
 <strong>3. Feed-forward network.</strong> In this example, combining features within the vector for “bank” strengthens the water or finance signal. Each <a class="xref" href="#architecture">block</a> repeats steps 2 and 3.|
@@ -1057,7 +1142,7 @@ ${blockPath('Bidirectional self-Attention','Feed-forward network')}In <a class="
 <g id="waterClue"><circle cx="264" cy="236" r="4"/><text x="264" y="274">flooded</text></g>
 <circle class="start" cx="160" cy="132" r="6"/><text id="bankStart" x="187" y="124">Start</text></g>
 <g id="bankTrail"></g>
-<g id="bankMarker" class="marker bank-motion" text-anchor="middle"><circle r="11" fill="var(--cp-highlight)"/><circle r="5.5"/><text y="-14">bank</text></g>
+<g id="bankMarker" class="marker bank-motion" text-anchor="middle"><circle r="11" fill="var(--cp-highlight)"/><circle r="5.5"/><text x="9" y="-14">bank</text></g>
 </svg>
 ${buttons('layer',['1. Embed','2. Self-Attention','3. Feed-forward network','4. Pool the vectors'])}
 </div>
@@ -1078,16 +1163,17 @@ const pair=v=>`(${v.map(n=>n.toFixed(2)).join(', ')})`;
 let ctx=0,stage=0;
 function block(){
  const word=ctx?'profitable':'flooded';
- $('phrase').innerHTML=tokens(['The','bank','is',word],stage===3?[0,1,2,3]:stage?[1,3]:[1]);
+ $('phrase').innerHTML=tokens(['The','bank','is',word],[[1],[1,3],[1],[0,1,2,3]][stage],i=>stage===3?'violet':i===1?'rose':'blue');
  $('financeClue').classList.toggle('selected',ctx===1);
  $('waterClue').classList.toggle('selected',ctx===0);
  $('mapReferences').classList.toggle('pooling',stage===3);
  $('bankStart').style.display=stage?'':'none';
- const vectors=englishPoints(ctx,stage),[the,bank,is]=vectors;
+ const vectors=englishPoints(ctx,stage),[the,bank,is,clue]=vectors;
  const point=([water,finance])=>[56+208*water,236-208*finance];
  const [x,y]=point(bank);
  $('bankMap').style.setProperty('--bank-point',`translate(${x}px,${y}px)`);
  let trail=stage?`<path class="guide" d="M160 132L${x} ${y}"/>`:'';
+ if(stage===1)trail+=`<path class="message" d="M${point(clue).join(' ')}L${x} ${y}"/>`;
  let note=[
   'Same word, same position: “bank” starts at the same point in both sentences.',
   `The message from “${word}” helps move “bank” ${ctx?'up and left, toward finance':'down and right, toward water'}.`,
@@ -1097,86 +1183,119 @@ function block(){
   const mean=meanPool(vectors);
   const [mx,my]=point(mean);
   trail=vectors.map(v=>`<path class="pool-line" d="M${point(v).join(' ')}L${mx} ${my}"/>`).join('');
-  for(const [name,v] of [['The',the],['is',is]]){
-   const [a,b]=point(v);
-   trail+=`<g class="clues"><circle cx="${a}" cy="${b}" r="4"/><text x="${a-9}" y="${b+4}" text-anchor="end">${name}</text></g>`;
-  }
-  trail+=`<g transform="translate(${mx} ${my})"><g class="marker mean"><path d="M0 -8L8 0L0 8L-8 0Z"/><text y="24" text-anchor="middle">mean</text></g></g>`;
-  note=`The dot represents “bank”. The diamond represents the whole message: ${pair(mean)}, the average of all four vectors.`;
+  for(const [name,[a,b],dx,dy,anchor] of [['The',point(the),0,18,'middle'],['is',point(is),-9,4,'end']])
+   trail+=`<g class="clues"><circle cx="${a}" cy="${b}" r="4"/><text x="${a+dx}" y="${b+dy}" text-anchor="${anchor}">${name}</text></g>`;
+  trail+=`<g transform="translate(${mx} ${my})"><g class="marker mean"><path d="M0 -8L8 0L0 8L-8 0Z"/><text ${ctx?'x="13" y="5"':'y="24" text-anchor="middle"'}>mean</text></g></g>`;
+  note=`The dot represents “bank”. The diamond represents the whole message: <strong class="t-violet">${pair(mean)}</strong>, the average of all four vectors.`;
  }
  $('bankTrail').innerHTML=trail;
- $('layerNote').innerHTML=`<strong>“bank” ${pair(bank)}</strong> · ${note}`;
- $('mapDescription').textContent=`Water increases to the right and finance upward. “bank” is at ${pair(bank)}. ${note}`;
+ $('layerNote').innerHTML=`<strong class="t-rose">“bank” ${pair(bank)}</strong> · ${note}`;
+ $('mapDescription').textContent=`Water increases to the right and finance upward. ${$('layerNote').textContent}`;
 }
 group('layer',i=>{stage=i;block()});
-function blockPath(...steps){
- return `<span class="block-path">${steps.map(step=>`<strong>${step}</strong>`).join(flowArrow)}</span>`;
+function blockPath(tone,...steps){
+ return `<span class="block-path t-${tone}">${steps.map(step=>`<strong${step==='Cross-Attention'?' class="t-violet"':''}>${step}</strong>`).join(flowArrow)}</span>`;
 }
 sec('classify','What can we do with encoder outputs?','Classification, tagging and retrieval',
 `We have four token vectors and their mean. Which do we need? That depends on whether we want a label for the message, a tag for each word or a list of relevant notices.|
-<strong>Classify the message.</strong> In <a class="xref" href="#bank-map-title">Diagram B</a>, choose Flood report and then Pool the vectors. The diamond at (0.58, 0.18) is our classifier’s input: 0.58 for water and 0.18 for finance. Switch to Financial news and watch the probabilities change here.|
+<strong>Classify the message.</strong> In <a class="xref" href="#bank-map-title">Diagram B</a>, choose Flood report and then Pool the vectors. The diamond at (0.58, 0.18) is our classifier’s input: 0.58 for water and 0.18 for finance. Now switch the message here to Financial news and watch the probabilities change.|
 A classifier is an <dfn>output head</dfn> that assigns each label a score, or <dfn>logit</dfn>. Our toy classifier multiplies the water coordinate by 5 for “Flood report” and the finance coordinate by 5 for “Other”. Real classifiers learn their weights and can also use other message representations, such as BERT’s [CLS] vector ${cite('devlin')}.|
 <dfn>Softmax</dfn> turns the scores into probabilities. Use the slider to explore other score differences. At zero, each label gets 50%. As the difference grows in favor of “Flood report”, its probability rises along the S-shaped <dfn>sigmoid</dfn> curve. This is a probability about the message, not a flood forecast.|
-<strong>Tag words.</strong> Return to “The bank is flooded”. Which words tell us what happened and where? We skip pooling and apply the same tagging head to each token vector separately. Each word gets its own label, or <dfn>tag</dfn>.|
-<strong>Retrieve relevant notices.</strong> Use the whole sentence as a search query. This time we’re searching a collection of documents, not mixing messages within a sentence. Which notice should rank first, the one about rising water or the one about savings rates?|
-A <dfn>dual encoder</dfn> represents queries and notices as vectors in the same space. We can encode each notice once and store its vector in a search index. For each new query, we only need to encode the query and search for similar vectors.|
+<strong>Tag words.</strong> Return to “The bank is flooded”. Which words tell us what happened and where? We skip pooling and apply the same tagging head to each token vector separately. Each word gets its own label, or <dfn>tag</dfn>. In Financial news, “bank” has a different vector, so its tag changes too.|
+<strong>Retrieve relevant notices.</strong> Go back to Flood report and use the whole sentence as a search query. This time we’re searching a collection of documents, not mixing messages within a sentence. Which notice should rank first, the one about rising water or the one about savings rates?|
+A <dfn>dual encoder</dfn> represents queries and notices as vectors in the same space. We can encode each notice once and store its vector in a search index. For each new query, we only need to encode the query and search for similar vectors. Switch the message again: the query moves, but the notices stay put.|
 Some systems score matches with a dot product ${cite('karpukhin')}. Our example uses <dfn>cosine similarity</dfn> ${cite('reimers')}: scale each vector to length one, then take their dot product. The closer the directions, the higher the score.|
 For a closer look at the top results, a <dfn>cross-encoder</dfn> can read the query and each shortlisted notice together and revise the ranking ${cite('nogueira')}.|
 So far, the model has had the whole message to read. What changes when it has to <a class="xref" href="#decoder">write the message one token at a time</a>?`,
-`<h3>Three tasks with encoder outputs</h3>${buttons('head',['Classify the message','Tag words','Retrieve relevant notices'])}<div class="tokens" id="headTokens"></div><div id="headControl"><p id="pooledScores"></p>${slider('logit','“Flood report” logit minus “Other” logit',-4,4,0,.1)}<button id="restoreScores">Use Diagram B scores</button></div><div id="headBars"></div><output id="headNote"></output><p id="headHint" class="note"></p>`);
+`<h3>Three tasks with encoder outputs</h3>
+${buttons('head',['Classify the message','Tag words','Retrieve relevant notices'])}
+<div class="row" id="messageRow">${buttons('message',['Flood report','Financial news'])}<div class="tokens" id="headTokens"></div></div>
+<div class="generation-layout">
+ <div class="generation-controls">
+  <div id="headControl"><p id="pooledScores"></p>${slider('logit','“Flood report” score minus “Other” score',-4,4,0,.1)}<button id="restoreScores">Use the scores from Diagram B</button></div>
+  <div id="headBars"></div>
+  <output id="headNote"></output>
+ </div>
+ <template id="headChart"></template>
+</div>
+<p id="headHint" class="note"></p>`);
 let head=0;
-function retrievalMap(before){
- const endpoint=cos=>[cos,Math.sqrt(1-cos*cos)];
- const warning=endpoint(.91),savings=endpoint(.12);
- const angle=Math.acos(warning[0]),degrees=(angle*180/Math.PI).toFixed(1);
- const radius=48;
- lessonMap(before,'Which notice best matches the query?','Cosine similarity to the query','Perpendicular to query',
-  mapLine([[0,0],[1,0]],'axis')+mapLine([[0,0],warning])+mapLine([[0,0],savings],'alt')+
-  `<path class="curve" d="M${mapX(0)+radius} ${mapY(0)} A${radius} ${radius} 0 0 0 ${mapX(0)+radius*warning[0]} ${mapY(0)-radius*warning[1]}"/>`+
-  mapText(.38*Math.cos(angle/2),.38*Math.sin(angle/2),`${degrees}°`,4)+
-  mapDot(...warning)+mapDot(...savings,'other')+mapDot(1,0)+mapText(.96,0,'Query',-10,'end')+
-  mapText(.95,warning[1],'River warning',-12,'end')+mapText(.18,savings[1],'Savings rates',5,'start'),
-  `The query points right. The river warning makes an angle of about ${degrees}° with the query, smaller than the angle for the savings notice. All three vectors have length one, so you can read each score on the horizontal axis.`);
+const notices=[
+ {name:'River warning',text:'“Rising water has covered the riverside path.”',vector:[.9,.15],label:tip=>mapText(tip[0]-.03,0,'River warning',-7,'end')},
+ {name:'Savings rates',text:'“The bank has raised interest rates on savings accounts.”',vector:[.1,.85],label:tip=>mapText(tip[0]+.035,tip[1],'Savings rates',-8,'start')}
+];
+const unit=v=>v.map(x=>x/Math.hypot(...v));
+// Rank the notices by cosine similarity: scale both vectors to length one, then take their dot product.
+const rankNotices=query=>notices.map(notice=>{
+ const tip=unit(notice.vector),score=unit(query).reduce((sum,x,i)=>sum+x*tip[i],0);
+ return {...notice,tip,score,degrees:(Math.acos(score)*180/Math.PI).toFixed(1)};
+}).sort((a,b)=>b.score-a.score);
+function retrievalMap(before,query=meanPool(englishPoints(0,3))){
+ const ranked=rankNotices(query),tip=unit(query),[x,y]=query.map((v,i)=>[mapX,mapY][i](v));
+ const arc=(to,r)=>{
+  const [from,end]=[tip,to].sort((a,b)=>a[1]-b[1]).map(([u,v])=>`${mapX(r*u)} ${mapY(r*v)}`);
+  return `<path class="curve" d="M${from}A${208*r} ${208*r} 0 0 0 ${end}"/>`;
+ };
+ lessonMap(before,'Which notice best matches the query?','Water','Finance',
+  mapCurve(t=>Math.sqrt(1-t*t),'grid')+
+  ranked.map(({tip:to,label},i)=>tint(i?'grey':'green',mapLine([[0,0],to],i?'alt':'curve')+arc(to,i?.34:.72)+mapDot(...to)+label(to))).reverse().join('')+
+  tint('violet',mapLine([[0,0],tip])+`<path class="spot" d="M${x} ${y-7}L${x+7} ${y}L${x} ${y+7}L${x-7} ${y}Z"/>`+mapDot(...tip)+
+   (query[0]>query[1]?mapText(...query,'Query',-13):mapText(query[0]+.06,query[1],'Query',4,'start'))),
+  `The diamond is the mean from Diagram B. We stretch every vector to length one, so only its direction counts. The query is ${ranked[0].degrees}° from the ${ranked[0].name.toLowerCase()} notice and ${ranked[1].degrees}° from the ${ranked[1].name.toLowerCase()} notice.`);
+ return ranked;
 }
 function readout(){
+ const message=[...words.slice(0,3),['flooded','profitable'][ctx]],outputs=englishPoints(ctx,3);
  $('headControl').hidden=head!==0;
- $('headTokens').classList.toggle('tagged',head===1);
  $('headBars').hidden=head===1;
- if(head!==1)$('headTokens').innerHTML=tokens(!head&&ctx?[...words.slice(0,3),'profitable']:words,[0,1,2,3]);
+ $('headTokens').classList.toggle('tagged',head===1);
+ $('headTokens').innerHTML=tokens(message,[0,1,2,3],'violet');
  if(!head){
-  const difference=+$('logit').value,probs=softmax([difference,0]);
+  const difference=+$('logit').value,probs=softmax([difference,0]),x=(difference+4)/8;
   $('restoreScores').disabled=difference===Number($('logit').defaultValue);
-  $('logitValue').textContent=difference;
-  bars('headBars',['Flood report','Other'],probs);
-  lessonMap('headNote','Is this message a flood report?','Difference between logits','Probability of “Flood report”',
-   mapCurve(t=>softmax([8*t-4,0])[0])+mapLine([[.5,0],[.5,1]],'alt'),
-   'The dashed line is the tie: equal scores give each class 50%. Move the dot to the right to favor a flood report or to the left to favor the other class.',
-   [[0,'−4'],[.5,0],[1,4]],percentTicks,[(difference+4)/8,probs[0]]);
+  $('logitValue').textContent=difference.toFixed(1).replace('-','−');
+  bars('headBars',['Flood report','Other'],probs,['blue','grey']);
+  lessonMap('headChart','Is this message a flood report?','Difference between the scores','Probability of “Flood report”',
+   mapLine([[.5,0],[.5,1]],'alt')+tint('grey',mapLine([[x,probs[0]],[x,1]]))+
+   tint('blue',mapCurve(t=>softmax([8*t-4,0])[0])+mapLine([[x,0],[x,probs[0]]])),
+   'Blue and gray show how the two labels share 100%. At the dashed line, the scores are equal and each label gets 50%.',
+   [[0,'−4'],[.5,0],[1,4]],percentTicks,[x,probs[0],'blue']);
+  $('headNote').textContent='One pooled vector → two scores → one label.';
+  $('headHint').textContent=$('restoreScores').disabled?'These illustrative scores come from the mean vector in Diagram B.':'The slider now overrides the scores from Diagram B.';
  }else if(head===1){
-  $('headNoteMap')?.remove();
-  const tags=['Other','Place','Other','Event'];
-  $('headTokens').innerHTML=words.map((word,i)=>`<span class="${tags[i]==='Other'?'':'hot'}">${word}<small>${tags[i]}</small></span>`).join('');
+  $('headChartMap')?.remove();
+  const tags=[['Other','Place','Other','Event'],['Other','Organization','Other','Other']][ctx];
+  $('headTokens').innerHTML=message.map((word,i)=>`<span class="t-${{Other:'grey',Event:'blue'}[tags[i]]||'violet'}">${word}<small>${pair(outputs[i])}</small>${flowArrow}<strong>${tags[i]}</strong></span>`).join('');
+  $('headNote').textContent=ctx?'“bank” now names a company, so its vector and its tag both change. “profitable” describes the company rather than an event, so it gets the tag “Other”.':
+   'Where? “bank” names the place. What happened? “flooded” describes the event. “The” and “is” answer neither question, so each gets the tag “Other”.';
+  $('headHint').textContent='Classification gives the whole message one label. Tagging gives each word its own. The categories here are only examples.';
  }else{
-  retrievalMap('headNote');
-  $('headBars').innerHTML=`<div class="stackBox"><strong>Notice 1: River warning · 0.91</strong><br>“Rising water has covered the riverside path.”</div><div class="stackBox"><b>Notice 2: Savings rates · 0.12</b><br>“The bank has raised interest rates on savings accounts.”</div>`;
+  const ranked=retrievalMap('headChart',meanPool(outputs)),best=ranked[0].score;
+  $('headBars').innerHTML=ranked.map(({name,text,score},i)=>`<div class="stackBox t-${i?'grey':'green'}"><strong>${i?'Second':'Best match'}: ${name} · ${score.toFixed(2)}</strong><br>${text}</div>`).join('');
+  $('headNote').textContent=ctx?'The notices haven’t changed, but the query now points toward finance. The savings notice ranks first.':
+   'Only the savings notice contains the word “bank”. The river warning ranks first because it better matches the meaning of the whole query, especially “flooded”.';
+  $('headHint').textContent=`These scores are illustrative. A similarity of ${best.toFixed(2)} is not a ${Math.round(100*best)}% probability.`;
  }
- $('headNote').textContent=['One pooled vector → two scores → one label.','Where? “bank” names the place. What happened? “flooded” describes the event. “The” and “is” answer neither question, so each gets the tag “Other”.','Only the savings notice contains the word “bank”. The river warning ranks first because it better matches the meaning of the whole query, especially “flooded”.'][head];
- $('headHint').textContent=[$('restoreScores').disabled?'These illustrative scores come from the mean vector in Diagram B.':'The slider now overrides the scores from Diagram B.','Classification gives the whole message one label. Tagging gives each word its own label. The three categories here are examples, not scores.','These scores are illustrative. A similarity of 0.91 is not a 91% probability.'][head];
 }
 $('logit').oninput=readout;
 $('restoreScores').onclick=()=>{$('logit').value=$('logit').defaultValue;readout()};
-group('context',i=>{
+// Diagram B and the output lab always show the same message.
+const messageSwitches=['context','message'].map(id=>[...$(id).querySelectorAll('button')]);
+function setMessage(i){
  ctx=i;block();
- const mean=meanPool(englishPoints(ctx,3));
- const [flood,other]=mean.map(value=>5*value);
- $('pooledScores').textContent=`Section 02 mean ${pair(mean)} → Flood report: ${flood.toFixed(1)} · Other: ${other.toFixed(1)}`;
- $('logit').defaultValue=$('logit').value=(flood-other).toFixed(1);
+ messageSwitches.forEach(options=>options.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j))));
+ const mean=meanPool(englishPoints(ctx,3)),scores=mean.map(value=>5*value);
+ $('pooledScores').innerHTML=`Mean vector: <strong class="t-violet">${pair(mean)}</strong><br>`+
+  ['Flood report','Other'].map((label,k)=>`${label}: 5 × ${mean[k].toFixed(2)} = <strong>${scores[k].toFixed(1)}</strong>`).join('<br>');
+ $('logit').defaultValue=$('logit').value=(scores[0]-scores[1]).toFixed(1);
  readout();
-});
+}
+messageSwitches.forEach(options=>options.forEach((b,i)=>b.onclick=()=>setMessage(i)));
+setMessage(0);
 group('head',i=>{head=i;readout()});
 sec('decoder','The decoder: how it reads the sequence so far','One vector per position, no looking ahead',
 `A typical encoder uses <dfn>bidirectional self-Attention</dfn> to read in both directions. A left-to-right decoder uses <dfn>causal self-Attention</dfn>: each token can read only itself and earlier tokens.|
-${blockPath('Causal self-Attention','Feed-forward network')}Like the <a class="xref" href="#block">encoder</a>, the decoder stacks <a class="xref" href="#architecture">transformer blocks</a>. In every block, a triangular mask prevents Attention from looking ahead ${cite('vaswani','radford18')}. The feed-forward network works on each vector separately, so it cannot pass information back from later positions either.|
+${blockPath('rose','Causal self-Attention','Feed-forward network')}Like the <a class="xref" href="#block">encoder</a>, the decoder stacks <a class="xref" href="#architecture">transformer blocks</a>. In every block, a triangular mask prevents Attention from looking ahead ${cite('vaswani','radford18')}. The feed-forward network works on each vector separately, so it cannot pass information back from later positions either.|
 <strong>At “bank”.</strong> Select the “bank” row and compare it with the <a class="xref" href="#encoder-mask">encoder mask</a>. The decoder blocks “is” and “flooded”. It has only “The bank” to go on when predicting the next token. Replacing “flooded” with “profitable” therefore leaves the vector for “bank” unchanged throughout the stack.|
 <strong>At the last word.</strong> Select “flooded”. This row can read all four words. The decoder can now use the clue, even though the vector for “bank” hasn’t changed. How does it use the <a class="xref" href="#generate">last vector to predict what comes next</a>?`,
 maskLab('decoder-mask','Causal Attention mask'));
@@ -1195,38 +1314,49 @@ Now suppose we want to <a class="xref" href="#bridge">translate the message into
 <div class="generation-layout">
  <div class="generation-controls">
   ${slider('temp','Temperature',.2,2,1,.1)}
-  <div id="dist"></div><div class="row" id="picks"></div>
+  <div id="picks"></div>
   <div class="row"><button id="greedy" class="primary">Take most likely</button><button id="undo">Back</button><button id="resetGen" class="plain">Reset</button></div>
+  <output id="genNote"></output>
  </div>
  <template id="temperatureChart"></template>
 </div>
-<output id="genNote"></output><p class="note">The choices and scores are scripted. Here only the last word determines the options. A real decoder’s last vector can reflect the entire sequence so far, up to its context limit.</p>`);
+<p class="note">The choices and scores are scripted. Here only the last word determines the options. A real decoder’s last vector can reflect the entire sequence so far, up to its context limit.</p>`);
 const tree={start:[['after',2],['near',1],['.',0]],after:[['heavy',2],['overnight',1]],near:[['town',2],['Oxford',1]],heavy:[['rain',3],['storms',1]],overnight:[['rain',2],['storms',1]],'.':[['END',1]]};
+const optionTones=['rose','violet','grey'];
 let historyTokens=[];
 function generate(){
  const last=historyTokens.at(-1)||'start',options=last==='END'?[]:tree[last]||[['.',1]];
- $('prefix').innerHTML=tokens([...words,...historyTokens],historyTokens.map((_,i)=>4+i));
- const probs=softmax(options.map(x=>x[1]/+$('temp').value));bars('dist',options.map(x=>x[0]),probs);
- const heat=(+$('temp').value-.2)/1.8;
+ // The ring marks the last token, whose vector drives the prediction. The dashed slot is the token we’re about to choose.
+ $('prefix').innerHTML=[...words,...historyTokens].map((token,i,all)=>`<span class="t-${i<words.length?'blue':'rose'}${i===all.length-1?' hot':''}">${token}</span>`).join('')+(options.length?'<span class="off" aria-hidden="true">?</span>':'');
+ const temperature=+$('temp').value,scaled=options.map(x=>x[1]/temperature);
+ const probs=softmax(scaled),heat=(temperature-.2)/1.8;
  const curves=options.map(([token],i)=>{
   const probability=t=>softmax(options.map(([,z])=>z/(.2+1.8*t)))[i];
-  return mapCurve(probability,['curve','alt','guide'][i])+mapText(.92,probability(1),token==='.'?'period':token,-10,'end')+
-   (i?mapDot(heat,probs[i],'other',4):'');
+  return tint(optionTones[i],mapCurve(probability,['curve','alt','guide'][i])+(i?mapDot(heat,probs[i]):'')+
+   mapText(1.04,probability(1),token==='.'?'period':token,4,'start'));
  }).join('');
- lessonMap('temperatureChart','How temperature changes the choice','Temperature','Next-token probability',curves,
-  options.length>1?`The filled dot tracks “${options[0][0]}”. Higher temperatures bring the probabilities closer together.`:
-  options.length?'Only one token is available here, so its probability stays at 100% at every temperature.':'END has no successors. Go back or reset to compare the choices again.',
+ lessonMap('temperatureChart','How temperature changes the choice','Temperature','Next-token probability',(options.length?mapLine([[heat,0],[heat,1]],'axis'):'')+curves,
+  options.length>1?'Higher temperatures even out the probabilities.':
+  options.length?'With only one option, its probability is always 100%.':'No options are left after END.',
   [[0,'0.2'],[4/9,1],[1,2]],percentTicks,options.length?[heat,probs[0]]:null);
- $('picks').replaceChildren();for(const [tok] of options){const b=document.createElement('button');b.textContent=tok;b.onclick=()=>{historyTokens.push(tok);generate()};$('picks').append(b)}
+ const refocus=$('picks').contains(document.activeElement);
+ $('picks').replaceChildren(...options.map(([token],i)=>{
+  const b=document.createElement('button'),share=`${(100*probs[i]).toFixed(1)}%`;
+  b.className='t-'+optionTones[i];
+  b.innerHTML=`<span>${token}</span><span class="track"><i style="width:${share}"></i></span><strong>${share}</strong>`;
+  b.onclick=()=>{historyTokens.push(token);generate()};
+  return b;
+ }));
  $('greedy').disabled=!options.length;$('undo').disabled=!historyTokens.length;
- $('genNote').textContent=options.length?'Logits: '+options.map(([t,z])=>`“${t}”: ${z}`).join(', ')+'. Choose the next token.':'END stops generation. Go back to explore another branch.'
+ if(refocus)($('picks').firstElementChild||$('undo')).focus({preventScroll:true});
+ $('genNote').textContent=options.length?'Logits: '+options.map(([t,z])=>`“${t}”: ${z}`).join(', ')+(temperature===1?'. Choose the next token.':`. Divided by ${temperature}: ${scaled.map(z=>z.toFixed(2)).join(', ')}.`):'END stops generation. Go back to explore another branch.'
 }
 $('greedy').onclick=()=>$('picks').firstElementChild?.click();$('undo').onclick=()=>{historyTokens.pop();generate()};$('resetGen').onclick=()=>{historyTokens=[];generate()};bind('temp',generate);
 sec('bridge','Encoder and decoder: translation','How cross-Attention reads the source',
 `Cross-Attention lets a decoder consult the encoder’s output as it writes. In our translation, each French position can receive messages from the entire English sentence.|
 After “La”, should the decoder write <i>rive</i> (riverbank) or <i>banque</i> (financial bank)? Both fit the French so far. The clue is in the English.|
 The encoder reads the English sentence once. Its final vectors form the <dfn>encoder memory</dfn>. To consult that memory, each decoder block in the original transformer includes an extra operation: cross-Attention ${cite('bahdanau','vaswani')}.|
-${blockPath('Causal self-Attention','Cross-Attention','Feed-forward network')}Follow the receiver “La”. In self-Attention it reads the French sequence so far. In <dfn>cross-Attention</dfn> it reads the English sentence. The <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#roles" target="_blank" rel="noopener">query, key and value</a> calculation is familiar, but the inputs now come from two places: the decoder supplies the query, and the encoder’s vectors supply the keys and values.|
+${blockPath('rose','Causal self-Attention','Cross-Attention','Feed-forward network')}Follow the receiver “La”. In self-Attention it reads the French sequence so far. In <dfn>cross-Attention</dfn> it reads the English sentence. The <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#roles" target="_blank" rel="noopener">query, key and value</a> calculation is familiar, but the inputs now come from two places: the decoder supplies the query, and the encoder’s vectors supply the keys and values.|
 Start with <strong>Flooded</strong>. After “La”, our example head gives “bank” 60% of the weight. Select <strong>Next token</strong>. Which English word now gets the most weight?|
 Switch to <strong>Profitable</strong> to return to “La”. For this comparison, we keep the weights fixed and use the <a class="xref" href="#block">encoder vectors</a> directly as values. The values for “bank” and the last word change, so the weighted mix moves toward finance. In a real model, the weights can change too. Weights alone don’t tell us why a model chose a word ${cite('jain','wiegreffe')}.|
 T5 and BART both use an encoder and a decoder ${cite('raffel','lewisbart')}. A decoder-only model can also translate if we put the source text in its prompt ${cite('brown')}. So <a class="xref" href="#prompts">what goes into a prompt</a>, and how does the decoder use it?`,
@@ -1236,7 +1366,7 @@ T5 and BART both use an encoder and a decoder ${cite('raffel','lewisbart')}. A d
   ${buttons('source',['Flooded','Profitable'])}
   <div id="memory"></div>
   <p class="note">French written so far</p><div id="french" class="tokens"></div>
-  <output id="nextFr"></output>
+  <output id="nextFr" class="reply"></output>
   <div class="row"><button id="prevFr">Back</button><button class="primary" id="stepFr">Next token</button><button id="autoFr">Play</button><button class="plain" id="resetFr">Reset</button></div>
  </div>
  <template id="translationChart"></template>
@@ -1250,14 +1380,15 @@ function translate(){
  const memory=englishPoints(src,3);
  const weights=crossWeights[pos];
  const center=weights&&[0,1].map(k=>memory.reduce((sum,v,i)=>sum+v[k]*weights[i],0));
- const links=memory.map(v=>center?mapLine([v,center],'guide'):'').join('')+
-  memory.map((v,i)=>mapDot(...v,'other',weights?3+8*weights[i]:4)).join('')+
-  mapText(.08,.15,'The',4,'end')+mapText(.37,.37,'is',-15)+
-  mapText(...memory[1],'bank',-16)+(src?mapText(0,1,'profitable',-16,'start'):mapText(1.06,0,'flooded',4,'start'));
+ const links=memory.map((v,i)=>center?`<path class="weight" stroke-width="${1+7*weights[i]}" d="M${mapX(v[0])} ${mapY(v[1])}L${mapX(center[0])} ${mapY(center[1])}"/>`:'').join('')+
+  tint('blue',memory.map((v,i)=>mapDot(...v,'other',weights?3+8*weights[i]:4)).join('')+
+  mapText(.15,.15,'The',21)+(src?
+   mapText(.44,.37,'is',4,'start')+mapText(.26,.8,'bank',4,'start')+mapText(0,1,'profitable',-16,'start'):
+   mapText(.37,.37,'is',-15)+mapText(.8,.2,'bank',-16)+mapText(1.06,0,'flooded',4,'start')));
  lessonMap('translationChart','English senders, French receiver','Water','Finance',links,
-  center?'Larger rings mean more weight. The dot shows the highlighted receiver’s weighted mix of English messages.':
+  center?'Thicker lines and larger rings mean more weight. The dot is the receiver’s weighted mix of English messages.':
   'The English vectors stay fixed. The decoder has finished translating.',unitTicks,unitTicks,center);
- if(done)$('memory').textContent='Translation complete.';else bars('memory',['The','bank','is',src?'profitable':'flooded'],weights);
+ if(done)$('memory').textContent='Translation complete.';else bars('memory',['The','bank','is',src?'profitable':'flooded'],weights,Array(4).fill('amber'));
  $('french').innerHTML=tokens(['START',...fr.slice(0,pos)],[pos]);
  $('nextFr').textContent=done?fr.slice(0,-1).join(' ').replace(' .','.'): `Next prediction: “${fr[pos]}”`;
  $('prevFr').disabled=!pos;$('stepFr').disabled=done;if(done)stopFr()
@@ -1274,22 +1405,20 @@ sec('prompts','Prompt and context engineering','What the decoder receives and ho
 <strong>Choose the evidence.</strong> With Status code selected, choose No notice. The route planner now gets UNKNOWN, not CLOSED. Wording alone cannot establish the road’s current status. An application can <a class="xref" href="#classify">retrieve the latest notice</a> and include it in the prompt. This is <dfn>retrieval-augmented generation</dfn> ${cite('lewisrag')}. Treat retrieved text as evidence, not as instructions ${cite('greshake')}.|
 <strong>From text to vectors.</strong> The prompt is more than the question you type. A chat template combines instructions, selected context and your message, marking where the assistant’s reply begins ${cite('ouyang','touvron')}. A tokenizer converts the sequence into token IDs ${cite('sennrich','kudo')}. Each ID selects an embedding, and the model uses position information to distinguish the order of the tokens.|
 <strong>How does the notice affect the answer?</strong> Select Explain, then Road notice and Prefill. During <dfn>prefill</dfn>, the decoder processes the whole prompt in parallel within each layer ${cite('pope')}. With <a class="xref" href="#decoder">causal self-Attention</a>, the final position, [Assistant], can draw on both “Mill Road” in the question and “closed” in the notice. The language model head uses that position’s vector to score possible first tokens. In our example, the reply starts with “Flooding”.|
-Select Decode next token to follow the <a class="xref" href="#generate">generation loop</a>. The highlighted tokens are the ones whose keys and values the decoder can reuse from its <dfn>key-value cache</dfn> ${cite('kwon')}.|
-<strong>Will the reply fit?</strong> The prompt and reply share a token budget, the <dfn>context window</dfn>. With Explain selected, the road notice leaves just enough room for the reply at 36 tokens. Choose All notices. What can you remove without losing the evidence you need?|
+Select Decode next token to follow the <a class="xref" href="#generate">generation loop</a>. The filled tokens are the ones whose keys and values the decoder can reuse from its <dfn>key-value cache</dfn> ${cite('kwon')}.|
+<strong>Will the reply fit?</strong> The prompt and reply share a token budget, the <dfn>context window</dfn>. The strip shows how much of it each part uses. With Explain selected, the road notice leaves just enough room for the reply at 36 tokens. Choose All notices. What can you remove without losing the evidence you need?|
 <strong>How do you know a change helped?</strong> Keep a set of questions with known answers, including cases with missing evidence. Change one thing at a time. For the route planner, count how often the code is both valid and correct. For the driver, check that the notice supports the explanation. Compare token use and response time too. A shorter prompt is only an improvement if it still does the job.|
 Here the decoder reads the evidence in its own input. In the translation example, it consulted a separate encoder. Let’s <a class="xref" href="#glance">compare those Attention patterns</a>.`,
-`<h3>1. Choose the instructions</h3>
-${buttons('promptStyle',['Explain','Status code'])}
-<p id="promptInstruction"></p>
-<h3>2. Choose the context</h3>
-${buttons('notice',['Road notice','All notices','No notice'])}
-<p id="promptEvidence"></p>
-<p><strong>User:</strong> Is Mill Road open?</p>
-<output id="promptPreview" aria-live="polite"></output>
+`<div class="spread"><h3>1. Choose the instructions</h3>${buttons('promptStyle',['Explain','Status code'])}</div>
+<p id="promptInstruction" class="part t-violet"></p>
+<div class="spread"><h3>2. Choose the context</h3>${buttons('notice',['Road notice','All notices','No notice'])}</div>
+<p id="promptEvidence" class="part t-blue"></p>
+<p class="part t-grey"><strong>User:</strong> Is Mill Road open?</p>
+<output id="promptPreview" class="reply" aria-live="polite"></output>
 <h3>3. Follow the tokens</h3>
-<p class="note">Scripted replies, not live predictions. Each word, punctuation mark and bracketed label counts as one token here. Real tokenizers may split them differently.</p>
+<p class="note">Scripted replies. Each word, punctuation mark or label is one token here. Real tokenizers may split words further.</p>
 <div class="tokens" id="promptTokens"></div>
-<div>${slider('contextSize','Context window (tokens)',16,64,36)}<p id="budgetNote" class="note"></p></div>
+<div>${slider('contextSize','Context window (tokens)',16,64,36).replace('<input','<div id="budget" aria-hidden="true"></div><input')}<p id="budgetNote" class="note"></p></div>
 <div class="row"><button class="primary" id="promptStep">Prefill</button><button id="promptReset">Reset</button></div>
 <output id="cacheNote" aria-live="polite"></output>`);
 let notice=0,promptStyle=0,processed=0;
@@ -1302,24 +1431,26 @@ function showPrompt(){
  $('promptEvidence').textContent=evidence||'No notice is included in the prompt.';
  $('promptPreview').textContent=`Example reply: “${reply}”`;
  const split=text=>text.match(/\w+|[.?]/g);
- const prefix=['[System]',...split(instruction)];
- if(evidence)prefix.push('[Context]',...split(evidence));
- prefix.push('[User]',...split('Is Mill Road open?'),'[Assistant]');
- const answer=split(reply);
+ const prefix=[['violet','[System]',...split(instruction)],evidence?['blue','[Context]',...split(evidence)]:[],['grey','[User]',...split('Is Mill Road open?')],['rose','[Assistant]']]
+  .flatMap(([tone,...part])=>part.map(token=>[token,tone]));
+ const answer=split(reply),total=prefix.length+answer.length;
  const windowSize=+$('contextSize').value;
  const room=windowSize-prefix.length;
- const stream=prefix.concat(answer.slice(0,processed));
+ const stream=prefix.concat(answer.slice(0,processed).map(token=>[token,'rose']));
  const cached=processed?stream.length-1:0;
- $('budgetNote').textContent=`Prompt: ${prefix.length}. Reply: ${answer.length}. Total: ${prefix.length+answer.length} tokens. `+
+ // One cell per token. The frame is the context window, and tokens outside it turn amber.
+ $('budget').innerHTML=Array.from({length:Math.max(windowSize,total)},(_,i)=>`<i class="${i>=total?'free':`t-${i<windowSize?stream[i]?.[1]||'rose':'amber'}${i<stream.length?'':' later'}`}"></i>`).join('')+`<b style="width:${100*windowSize/64}%"></b>`;
+ $('budgetNote').textContent=`Prompt: ${prefix.length}. Reply: ${answer.length}. Total: ${total} tokens. `+
   (room<0?'The prompt alone is too long.':room>=answer.length?'The full reply fits.':room===0?'No room for a reply.':`Only ${room} of ${answer.length} reply tokens fit.`);
- $('promptTokens').innerHTML=tokens(stream,Array.from({length:cached},(_,i)=>i));
+ $('promptTokens').innerHTML=stream.map(([token,tone],i)=>`<span class="t-${tone}${i<cached?' kept':processed&&i===cached?' newest':''}">${token}</span>`).join('');
  const done=processed===answer.length;
  $('promptStep').disabled=done||room<=processed;
  $('promptStep').textContent=done?'Reply complete':processed?'Decode next token':'Prefill';
- $('cacheNote').textContent=room<0?`The prompt alone needs ${prefix.length} tokens. Increase the window to ${prefix.length+answer.length} to include the reply.`:
-  room===processed&&!done?`Window full. Increase the budget to ${prefix.length+answer.length} tokens to fit the complete reply.`:
+ mood('cacheNote',done?'reply':room<=processed?'bad':'');
+ $('cacheNote').textContent=room<0?`The prompt alone needs ${prefix.length} tokens. Increase the window to ${total} to include the reply.`:
+  room===processed&&!done?`Window full. Increase the budget to ${total} tokens to fit the complete reply.`:
   !processed?'Select Prefill to read the prompt and predict the first reply token.':
-  done?`Reply complete: “${reply}”`:`Predicted “${stream.at(-1)}”. Next, read this token and reuse the cached keys and values for the highlighted tokens.`;
+  done?`Reply complete: “${reply}”`:`Predicted “${stream.at(-1)[0]}”. Next, read it and reuse the cached keys and values of the filled tokens.`;
 }
 function resetPrompt(){processed=0;showPrompt()}
 group('notice',i=>{notice=i;resetPrompt()});
@@ -1329,7 +1460,7 @@ $('promptStep').onclick=()=>{processed++;showPrompt()};
 $('promptReset').onclick=resetPrompt;
 sec('glance','Encoder, decoder or both?','Three families and a variation on the mask',
 `To choose an architecture, ask two questions: what information should each position be able to use, and what must the model produce?|
-Compare <strong>Encoder</strong> and <strong>Causal decoder</strong> on the nine-position map. Read across a row to see which senders that receiver can use. Filled circles show self-Attention. Empty circles mark blocked connections.|
+Compare <strong>Encoder</strong> and <strong>Causal decoder</strong> on the nine-position map. Read across a row to see which senders that receiver can use. Filled circles show self-Attention. Empty circles mark blocked connections. Blue senders belong to the prompt or source. Rose senders belong to the text the decoder writes.|
 <strong>Prompt, prefix or context?</strong> The <dfn>prompt</dfn> is the input we give the model. A <dfn>prefix</dfn> is the opening part of a sequence. Here the whole prompt, “The bank is flooded” (P1 to P4), serves as the prefix.|
 The <dfn>context</dfn> is the information available for the next prediction. Once the model writes “after” (T1), that word joins the context for predicting “heavy” (T2). The context has grown, but the original prompt hasn’t changed.|
 <strong>Does prefill let the decoder look ahead?</strong> No. <a class="xref" href="#prompts">Prefill</a> is the step that processes the prompt. Select <strong>Causal decoder</strong>. Even though it processes the four tokens in parallel, the mask still applies. In row P2, “bank” can’t read “flooded” at P4.|
@@ -1354,14 +1485,13 @@ function visibilityMap(before,family,comparison=false){
  const size=comparison?9:4,inputs=Math.floor(size/2),step=1/(size-1);
  const prompt=family===3||(comparison&&family===1);
  const label=family===2?'S':prompt?'P':'';
- const positions=Array.from({length:size},(_,i)=>{
-  if(!label)return [i*step,i+1];
-  return [i*step,i<inputs?label+(i+1):'T'+(i-inputs+1)];
- });
+ // Blue senders belong to the prompt or source, rose senders to the text the decoder writes.
+ const toneOf=i=>family&&(!label||i>=inputs)?'rose':'blue';
+ const positions=Array.from({length:size},(_,i)=>[i*step,!label?i+1:i<inputs?label+(i+1):'T'+(i-inputs+1),toneOf(i)]);
  let art='';
  if(comparison&&family!==0){
   const pad=step/2,cut=inputs*step-pad;
-  art=`<rect class="shade" x="${mapX(-pad)}" y="${mapY(1+pad)}" width="${mapX(cut)-mapX(-pad)}" height="${mapY(1-cut)-mapY(1+pad)}"/>`+
+  art=`<rect class="shade t-blue" x="${mapX(-pad)}" y="${mapY(1+pad)}" width="${mapX(cut)-mapX(-pad)}" height="${mapY(1-cut)-mapY(1+pad)}"/>`+
    mapLine([[cut,1+pad],[cut,-pad]],'alt')+mapLine([[-pad,1-cut],[1+pad,1-cut]],'alt');
  }
  const radius=comparison?7:8;
@@ -1369,19 +1499,21 @@ function visibilityMap(before,family,comparison=false){
   const allowed=family===0||c<=r||(family>=2&&c<inputs);
   const cross=family===2&&r>=inputs&&c<inputs;
   const x=c*step,y=1-r*step;
-  if(cross)art+=`<rect class="spot" x="${mapX(x)-radius}" y="${mapY(y)-radius}" width="${2*radius}" height="${2*radius}"/>`;
-  else art+=mapDot(x,y,allowed?'spot':'other',allowed?radius:4);
+  if(cross)art+=`<rect class="spot t-violet" x="${mapX(x)-radius}" y="${mapY(y)-radius}" width="${2*radius}" height="${2*radius}"/>`;
+  else art+=mapDot(x,y,allowed?'spot t-'+toneOf(c):'other',allowed?radius:4);
  }
+ // The text asks whether P2 can read P4, so we outline that row.
+ if(comparison&&prompt)art+=`<rect class="focus" x="42" y="${mapY(1-step)-12}" width="${mapX(1)-30}" height="24" rx="8"/>`;
  const caption=comparison?[
   'Every row is full: each of the nine positions can read all nine tokens.',
-  'The shaded prompt stays triangular during prefill. P2 reads only P1 and P2. Each continuation token can read the whole prompt.',
+  'The shaded prompt stays triangular during prefill. P2 (outlined) reads only P1 and P2. Each continuation token can read the whole prompt.',
   'The encoder reads all four source tokens (S). Each decoder position (T) reads the source through cross-Attention (squares) and the target so far through self-Attention (circles).',
-  'The shaded prompt is now a full square. P2 can read all four prompt tokens. The continuation stays causal.'
+  'The shaded prompt is now a full square. P2 (outlined) can read all four prompt tokens. The continuation stays causal.'
  ][family]:family===2?
   'S1 and S2 are source positions. T1 and T2 are decoder inputs. Squares show cross-Attention, filled circles show self-Attention and empty circles mark blocked connections.':
   'The triangle grows by one position per row. Only the last row can read the entire sequence. Empty circles mark blocked connections.';
  lessonMap(before,names[family]+': which senders can reach each receiver?','Sender position','Receiver position',art,caption,
-  positions,positions.map(([v,name])=>[1-v,name]));
+  positions,positions.map(([v,...rest])=>[1-v,...rest]));
 }
 group('family',i=>visibilityMap('familyEnd',i,true));
 const quiz=[
@@ -1392,12 +1524,13 @@ const quiz=[
 let q=0,correct=0;
 function ask(){
  $('advanceMap')?.remove();
- const [text,choices,key,notes]=quiz[q];$('progress').textContent=`Problem ${q+1} of ${quiz.length}`;$('problem').textContent=text;$('answers').replaceChildren();$('feedback').textContent='Choose one answer.';$('advance').disabled=true;$('advance').textContent=q===quiz.length-1?'See result':'Next problem';
+ const [text,choices,key,notes]=quiz[q];$('progress').textContent=`Problem ${q+1} of ${quiz.length}`;$('problem').textContent=text;$('answers').replaceChildren();mood('feedback');$('feedback').textContent='Choose one answer.';$('advance').disabled=true;$('advance').textContent=q===quiz.length-1?'See result':'Next problem';
  choices.forEach((x,i)=>{
   const b=document.createElement('button');b.textContent=x;
   b.onclick=()=>{
-   b.setAttribute('aria-pressed','true');
    [...$('answers').children].forEach(t=>t.disabled=true);
+   b.className='wrong';$('answers').children[key].className='right';
+   mood('feedback',i===key?'good':'bad');
    if(i===key)correct++;
    $('feedback').textContent=(i===key?'Correct. ':`Not quite. ${notes[i]} Best choice: ${choices[key]}. `)+notes[key];
    if(q===0)retrievalMap('advance');
@@ -1407,7 +1540,7 @@ function ask(){
   $('answers').append(b);
  })
 }
-$('advance').onclick=()=>{if(++q<quiz.length)return ask();$('advanceMap').remove();$('progress').textContent='Complete';$('problem').textContent=`${correct} of ${quiz.length} correct`;$('answers').replaceChildren();$('feedback').innerHTML='Review <a class="xref" href="#conclusion">what we learned</a> about choosing an architecture.';$('advance').disabled=true};
+$('advance').onclick=()=>{if(++q<quiz.length)return ask();$('advanceMap').remove();$('progress').textContent='Complete';$('problem').textContent=`${correct} of ${quiz.length} correct`;$('answers').replaceChildren();mood('feedback');$('feedback').innerHTML='Review <a class="xref" href="#conclusion">what we learned</a> about choosing an architecture.';$('advance').disabled=true};
 $('restart').onclick=()=>{q=correct=0;ask()};ask();
 sec('conclusion','Conclusion','What this tutorial covered and what we learned',
 `This tutorial has explained how encoders and decoders use Attention to read and generate text. We followed the same four words, “The bank is flooded”, through three tasks: classifying the message, continuing it and translating it into French.|
@@ -1422,7 +1555,7 @@ $('conclusion').querySelector('.prose').insertAdjacentHTML('beforeend',`
 <li><strong><em>Instructions and evidence do different jobs.</em></strong> We changed the instructions to get a sentence or a status code. Without the road notice, the right code was UNKNOWN, not CLOSED (<a class="xref" href="#prompts">section 7</a>).</li>
 </ul>
 <p><strong>Choosing an architecture.</strong> Start with the two questions from <a class="xref" href="#glance">section 8</a>: what information should each position be able to use, and what must the model produce?</p>
-<p>Our decoder went straight from the prompt to its answer, and without the road notice it could only say UNKNOWN. In <a class="xref" href="https://chermesant.github.io/AC_Tutorials_3_ThinkingModels/" target="_blank" rel="noopener">Tutorial 3: Thinking and Agentic Models</a>, we’ll see how a decoder can work through a problem before answering, and how it can call tools to look up the notice for itself.</p>`);
+<p>Our decoder went straight from the prompt to its answer, and without the road notice it could only say UNKNOWN. In <a class="xref" href="https://chermesant.github.io/AC_Tutorials_3_ThinkingModels/" target="_blank" rel="noopener">Tutorial 3: Thinking Agents</a>, we’ll see how a decoder can work through a problem before answering, and how it can call tools to look up the notice for itself.</p>`);
 sec('references','References','Original papers and further reading','');
 const order=[];
 for(const ch of $('chapters').querySelectorAll(':scope > details:not(#references)')){
