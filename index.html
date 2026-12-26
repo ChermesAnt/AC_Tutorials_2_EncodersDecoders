@@ -649,7 +649,7 @@ th .cite, footer .cite { font-size: 1em; }
   .score-inputs .eq { display: none; }
   .coordinates { font-size: 16px; }
 }
-/* Page chrome, the same in all four tutorials. Solid rose means "do this"; an outline or a raised tab means "selected". */
+/* Page chrome, the same in all five tutorials. Solid rose means "do this"; an outline or a raised tab means "selected". */
 html { --edge: color-mix(in srgb, var(--cp-text) 13%, var(--cp-surface)); --track: color-mix(in srgb, var(--cp-text) 7%, transparent); --lift: 0 0 2px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .14); }
 html[data-theme] body { background-image: none; }
 :focus-visible { outline-width: 2px; outline-offset: 2px; }
@@ -706,7 +706,7 @@ summary:hover::after { border-color: var(--cp-accent); }
 .lab output { border-radius: 0 6px 6px 0; }
 footer { margin-top: 8px; }
 
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .series { gap: 18px; }
   .series a:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
@@ -962,10 +962,11 @@ footer { margin-top: 8px; }
       Tutorials on AI
     </a>
     <nav class="series" aria-label="Tutorials">
-      <a href="https://chermesant.github.io/AC_Tutorials_Attention/"><b>1</b> <span>Attention</span></a>
+      <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/"><b>1</b> <span>Attention</span></a>
       <a href="#top" aria-current="page"><b>2</b> <span>Encoders and decoders</span></a>
       <a href="https://chermesant.github.io/AC_Tutorials_3_ThinkingModels/"><b>3</b> <span>Thinking agents</span></a>
       <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/"><b>4</b> <span>Model training</span></a>
+      <a href="https://chermesant.github.io/AC_Tutorials_5_Multimodal/"><b>5</b> <span>Multimodal models</span></a>
     </nav>
     <button class="plain" id="expand">Expand all</button>
   </div>
@@ -1103,7 +1104,7 @@ wang22:['Wang et al., 2022','Wang, T., Roberts, A., Hesslow, D., et al. (2022). 
 const cite=(...ks)=>ks.length===1?`<a class="cite" href="#ref-${ks[0]}">(${R[ks[0]][0]})</a>`:`<span class="cite">(${ks.map(k=>`<a href="#ref-${k}">${R[k][0]}</a>`).join('; ')})</span>`;
 sec('introduction','Introduction','A reader, a writer or both?',
 `Think of an <dfn>encoder</dfn> as a reader that makes sense of a sentence and a <dfn>decoder</dfn> as a writer that predicts what comes next.|
-In <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/" target="_blank" rel="noopener">Tutorial 1</a>, “river” or “savings” came before “bank”. Now compare “The bank is flooded” with “The bank is profitable”. Can the last word change the vector for “bank”?|
+In <a class="xref" href="https://chermesant.github.io/AC_Tutorials_1_Attention/" target="_blank" rel="noopener">Tutorial 1</a>, “river” or “savings” came before “bank”. Now compare “The bank is flooded” with “The bank is profitable”. Can the last word change the vector for “bank”?|
 In a bidirectional encoder, yes. In a causal decoder, no. Even when the decoder receives the whole sentence, the position of “bank” can read only “The bank”. The last position, however, can read all four words. Change the last word in the map and watch which “bank” moves. The coordinates are illustrative, and each reading is likely rather than certain: a bank building can flood too.|
 We use the same colors throughout. Blue marks the encoder and the tokens that send messages. Rose marks the decoder, the token that receives them and any text the model writes.|
 Try Classify, Continue and Translate in the <a class="xref" href="#task-diagram">opening diagram</a>. Each task uses a different combination of the same building blocks. Let’s <a class="xref" href="#architecture">look inside one block</a> to see how it updates a token’s vector.`,
@@ -1228,7 +1229,7 @@ ${buttons('layer',['1. Embed','2. Self-Attention','3. Feed-forward network','4. 
 </div>
 <output id="layerNote"></output><p class="note">The points are illustrative. We move only “bank” and omit normalization. A real block updates every token.</p>`);
 $('block').querySelector('.lesson').insertAdjacentHTML('afterbegin',`<div class="prose">
-<p>A typical encoder is <dfn>bidirectional</dfn>: each token can use clues on either side. An <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#matrix" target="_blank" rel="noopener">Attention mask</a> specifies which senders each receiver can read.</p>
+<p>A typical encoder is <dfn>bidirectional</dfn>: each token can use clues on either side. An <a class="xref" href="https://chermesant.github.io/AC_Tutorials_1_Attention/#matrix" target="_blank" rel="noopener">Attention mask</a> specifies which senders each receiver can read.</p>
 <p>In <a class="xref" href="#encoder-mask-title">Diagram A</a>, select the “bank” row. With full Attention, as in BERT, all four words can send messages to “bank” ${cite('devlin')}. Bidirectional doesn’t always mean full: some ModernBERT layers look only at nearby tokens on either side ${cite('warner')}.</p>
 </div><div class="lab demo">${maskLab('encoder-mask','Diagram A: Bidirectional Attention mask')}</div>`);
 attentionMask('encoder-mask',false);
@@ -1436,7 +1437,7 @@ sec('bridge','Encoder and decoder: translation','How cross-Attention reads the s
 `Cross-Attention lets a decoder consult the encoder’s output as it writes. In our translation, each French position can receive messages from the entire English sentence.|
 After “La”, should the decoder write <i>rive</i> (riverbank) or <i>banque</i> (financial bank)? Both fit the French so far. The clue is in the English.|
 The encoder reads the English sentence once. Its final vectors form the <dfn>encoder memory</dfn>. To consult that memory, each decoder block in the original transformer includes an extra operation: cross-Attention ${cite('bahdanau','vaswani')}.|
-${blockPath('rose','Causal self-Attention','Cross-Attention','Feed-forward network')}Follow the receiver “La”. In self-Attention it reads the French sequence so far. In <dfn>cross-Attention</dfn> it reads the English sentence. The <a class="xref" href="https://chermesant.github.io/AC_Tutorials_Attention/#roles" target="_blank" rel="noopener">query, key and value</a> calculation is familiar, but the inputs now come from two places: the decoder supplies the query, and the encoder’s vectors supply the keys and values.|
+${blockPath('rose','Causal self-Attention','Cross-Attention','Feed-forward network')}Follow the receiver “La”. In self-Attention it reads the French sequence so far. In <dfn>cross-Attention</dfn> it reads the English sentence. The <a class="xref" href="https://chermesant.github.io/AC_Tutorials_1_Attention/#roles" target="_blank" rel="noopener">query, key and value</a> calculation is familiar, but the inputs now come from two places: the decoder supplies the query, and the encoder’s vectors supply the keys and values.|
 Start with <strong>Flooded</strong>. After “La”, our example head gives “bank” 60% of the weight. Select <strong>Next token</strong>. Which English word now gets the most weight?|
 Switch to <strong>Profitable</strong> to return to “La”. For this comparison, we keep the weights fixed and use the <a class="xref" href="#block">encoder vectors</a> directly as values. The values for “bank” and the last word change, so the weighted mix moves toward finance. In a real model, the weights can change too. Weights alone don’t tell us why a model chose a word ${cite('jain','wiegreffe')}.|
 T5 and BART both use an encoder and a decoder ${cite('raffel','lewisbart')}. A decoder-only model can also translate if we put the source text in its prompt ${cite('brown')}. So <a class="xref" href="#prompts">what goes into a prompt</a>, and how does the decoder use it?`,
